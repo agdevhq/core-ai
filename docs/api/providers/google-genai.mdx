@@ -415,6 +415,11 @@ documented placeholder `skip_thought_signature_validator` on the first one.
 Gemini can then continue the conversation. Google notes that this can lower the
 quality of the answer.
 
+On stream, the signature is available on the `reasoning-end` event's
+`providerMetadata` (and therefore on the aggregated reasoning part). Gemini
+sometimes puts the signature on a trailing empty thought part; generate
+attaches that to the prior reasoning part so it is not dropped.
+
 ## Provider-specific options
 
 Options are namespaced under `google` in `providerOptions`:
