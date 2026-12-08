@@ -1,5 +1,11 @@
 # @core-ai/google-genai
 
+## 0.39.6
+
+### Patch Changes
+
+- @core-ai/core-ai@0.39.6
+
 ## 0.39.5
 
 ### Patch Changes

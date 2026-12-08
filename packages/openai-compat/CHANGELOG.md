@@ -1,5 +1,12 @@
 # @core-ai/openai-compat
 
+## 0.39.6
+
+### Patch Changes
+
+- @core-ai/core-ai@0.39.6
+- @core-ai/openai@0.39.6
+
 ## 0.39.5
 
 ### Patch Changes
