@@ -26,7 +26,23 @@ type ObservationAttributes = Record<string, unknown>;
 
 export type LangfuseMiddlewareOptions = {
     recordContent?: boolean;
+    /**
+     * Metadata for every observation of this model, such as where it is
+     * hosted. A call's own `metadata` wins on the same key.
+     */
+    metadata?: Record<string, unknown>;
 };
+
+function mergeMetadata(
+    defaults: Record<string, unknown> | undefined,
+    callMetadata: Record<string, unknown> | undefined
+): Record<string, unknown> | undefined {
+    if (!defaults) {
+        return callMetadata;
+    }
+
+    return { ...defaults, ...callMetadata };
+}
 
 function getErrorMessage(error: unknown): string {
     if (error instanceof Error) {
@@ -245,7 +261,45 @@ function runEmbedding<TResult>(config: {
     );
 }
 
-function runGenerationStream<TStream, TResult>(config: {
+/**
+ * Stream events that only open or close a block, or finish the response. The
+ * first event that is not one of these marks when the model started to answer:
+ * a `reasoning-start` can arrive long before any reasoning text, so it does not
+ * count.
+ */
+const NON_OUTPUT_EVENT_TYPES: ReadonlySet<string> = new Set([
+    'reasoning-start',
+    'reasoning-end',
+    'text-start',
+    'text-end',
+    'finish',
+]);
+
+/**
+ * Sets `completionStartTime` when the first output event arrives, so Langfuse
+ * can derive time to first token and output tokens per second. Streams are
+ * replayable, so this iteration does not take events from the caller.
+ */
+async function recordCompletionStart(
+    stream: AsyncIterable<{ type: string }>,
+    observation: LangfuseGeneration
+): Promise<void> {
+    try {
+        for await (const event of stream) {
+            if (!NON_OUTPUT_EVENT_TYPES.has(event.type)) {
+                observation.update({ completionStartTime: new Date() });
+                return;
+            }
+        }
+    } catch {
+        // The stream failed; the result handler records the error.
+    }
+}
+
+function runGenerationStream<
+    TStream extends AsyncIterable<{ type: string }>,
+    TResult,
+>(config: {
     name: string;
     initialAttributes: ObservationAttributes;
     createSuccessAttributes: (result: TResult) => ObservationAttributes | undefined;
@@ -270,6 +324,7 @@ function runGenerationStream<TStream, TResult>(config: {
             try {
                 const stream = await execute();
 
+                void recordCompletionStart(stream, observation);
                 void getResult(stream)
                     .then((result) => {
                         updateObservation(observation, createSuccessAttributes(result));
@@ -295,7 +350,7 @@ function runGenerationStream<TStream, TResult>(config: {
 export function createLangfuseMiddleware(
     options: LangfuseMiddlewareOptions = {}
 ): ChatModelMiddleware {
-    const { recordContent = false } = options;
+    const { recordContent = false, metadata } = options;
 
     return {
         generate: ({ execute, options: generateOptions, model }) =>
@@ -304,7 +359,7 @@ export function createLangfuseMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createModelParameters(generateOptions),
-                    metadata: generateOptions.metadata,
+                    metadata: mergeMetadata(metadata, generateOptions.metadata),
                     input: generateOptions.messages,
                     recordContent,
                 }),
@@ -328,7 +383,7 @@ export function createLangfuseMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createModelParameters(generateOptions),
-                    metadata: generateOptions.metadata,
+                    metadata: mergeMetadata(metadata, generateOptions.metadata),
                     input: generateOptions.messages,
                     recordContent,
                 }),
@@ -358,7 +413,7 @@ export function createLangfuseMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createModelParameters(generateOptions),
-                    metadata: generateOptions.metadata,
+                    metadata: mergeMetadata(metadata, generateOptions.metadata),
                     input: generateOptions.messages,
                     recordContent,
                 }),
@@ -391,7 +446,7 @@ export function createLangfuseMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createModelParameters(generateOptions),
-                    metadata: generateOptions.metadata,
+                    metadata: mergeMetadata(metadata, generateOptions.metadata),
                     input: generateOptions.messages,
                     recordContent,
                 }),
@@ -414,7 +469,7 @@ export function createLangfuseMiddleware(
 export function createLangfuseEmbeddingMiddleware(
     options: LangfuseMiddlewareOptions = {}
 ): EmbeddingModelMiddleware {
-    const { recordContent = false } = options;
+    const { recordContent = false, metadata } = options;
 
     return {
         embed: ({ execute, options: embedOptions, model }) =>
@@ -423,7 +478,7 @@ export function createLangfuseEmbeddingMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createEmbeddingModelParameters(embedOptions),
-                    metadata: embedOptions.metadata,
+                    metadata: mergeMetadata(metadata, embedOptions.metadata),
                     input: embedOptions.input,
                     recordContent,
                 }),
@@ -440,7 +495,7 @@ export function createLangfuseEmbeddingMiddleware(
 export function createLangfuseImageMiddleware(
     options: LangfuseMiddlewareOptions = {}
 ): ImageModelMiddleware {
-    const { recordContent = false } = options;
+    const { recordContent = false, metadata } = options;
 
     return {
         generate: ({ execute, options: imageOptions, model }) =>
@@ -449,7 +504,7 @@ export function createLangfuseImageMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createImageModelParameters(imageOptions),
-                    metadata: imageOptions.metadata,
+                    metadata: mergeMetadata(metadata, imageOptions.metadata),
                     input: imageOptions.prompt,
                     recordContent,
                 }),

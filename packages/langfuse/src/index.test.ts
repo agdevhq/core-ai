@@ -23,6 +23,7 @@ import type {
     ImageModel,
     ObjectStream,
     ObjectStreamEvent,
+    StreamEvent,
 } from '@core-ai/core-ai';
 
 type MockObservation = {
@@ -279,6 +280,41 @@ describe('@core-ai/langfuse', () => {
         expect(observation.end).toHaveBeenCalledTimes(1);
     });
 
+    it('adds middleware metadata to every observation, with call metadata winning', async () => {
+        // Arrange
+        const wrappedModel = wrapChatModel({
+            model: createMockChatModel(),
+            middleware: createLangfuseMiddleware({
+                metadata: { dataRegion: 'eu', team: 'default' },
+            }),
+        });
+
+        // Act
+        await generate({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Hi' }],
+        });
+        await generate({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Hi' }],
+            metadata: { team: 'ai' },
+        });
+
+        // Assert
+        expect(expectDefined(observations[0]).update).toHaveBeenNthCalledWith(
+            1,
+            expect.objectContaining({
+                metadata: { dataRegion: 'eu', team: 'default' },
+            })
+        );
+        expect(expectDefined(observations[1]).update).toHaveBeenNthCalledWith(
+            1,
+            expect.objectContaining({
+                metadata: { dataRegion: 'eu', team: 'ai' },
+            })
+        );
+    });
+
     it('reports cache and reasoning usage under Langfuse-priced keys', async () => {
         const model = createMockChatModel({
             generate: vi.fn(async () => ({
@@ -493,6 +529,133 @@ describe('@core-ai/langfuse', () => {
         expect(observation.end).toHaveBeenCalledTimes(1);
     });
 
+    it('records the completion start at the first output event, not at a block start', async () => {
+        // Arrange
+        const reasoningStarted = createDeferred<void>();
+        async function* events(): AsyncIterable<StreamEvent> {
+            yield { type: 'reasoning-start' };
+            await reasoningStarted.promise;
+            yield { type: 'reasoning-delta', text: 'Thinking' };
+            yield { type: 'text-delta', text: 'Hello' };
+        }
+        const expected: ChatStream = {
+            [Symbol.asyncIterator]() {
+                return events()[Symbol.asyncIterator]();
+            },
+            result: createDeferred<GenerateResult>().promise,
+            events: Promise.resolve([]),
+        };
+        const model = createMockChatModel({
+            stream: vi.fn(async () => expected),
+        });
+        const wrappedModel = wrapChatModel({
+            model,
+            middleware: createLangfuseMiddleware(),
+        });
+
+        // Act
+        await stream({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Hi' }],
+        });
+        const observation = expectDefined(observations[0]);
+        await vi.waitFor(() => {
+            expect(observation.update).toHaveBeenCalledTimes(1);
+        });
+        const beforeOutput = new Date();
+        reasoningStarted.resolve();
+
+        // Assert
+        await vi.waitFor(() => {
+            expect(observation.update).toHaveBeenCalledTimes(2);
+        });
+        const completionStartTime = observation.update.mock.calls[1]?.[0]
+            ?.completionStartTime as Date;
+        expect(completionStartTime).toBeInstanceOf(Date);
+        expect(completionStartTime.getTime()).toBeGreaterThanOrEqual(
+            beforeOutput.getTime()
+        );
+        expect(observation.update).toHaveBeenCalledTimes(2);
+    });
+
+    it('records the completion start for streamObject deltas', async () => {
+        // Arrange
+        const schema = z.object({ answer: z.string() });
+        async function* events(): AsyncIterable<
+            ObjectStreamEvent<typeof schema>
+        > {
+            yield { type: 'object-delta', text: '{"answer"' };
+        }
+        const expected: ObjectStream<typeof schema> = {
+            [Symbol.asyncIterator]() {
+                return events()[Symbol.asyncIterator]();
+            },
+            result: createDeferred<GenerateObjectResult<typeof schema>>()
+                .promise,
+            events: Promise.resolve([]),
+        };
+        const model = createMockChatModel({
+            streamObject: vi.fn(
+                async () => expected
+            ) as ChatModel['streamObject'],
+        });
+        const wrappedModel = wrapChatModel({
+            model,
+            middleware: createLangfuseMiddleware(),
+        });
+
+        // Act
+        await streamObject({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Hi' }],
+            schema,
+        });
+
+        // Assert
+        const observation = expectDefined(observations[0]);
+        await vi.waitFor(() => {
+            expect(observation.update).toHaveBeenCalledWith({
+                completionStartTime: expect.any(Date),
+            });
+        });
+    });
+
+    it('records no completion start when the stream has no output', async () => {
+        // Arrange
+        const deferred = createDeferred<GenerateResult>();
+        const expected: ChatStream = {
+            [Symbol.asyncIterator]() {
+                return finishEvents()[Symbol.asyncIterator]();
+            },
+            result: deferred.promise,
+            events: Promise.resolve([]),
+        };
+        const model = createMockChatModel({
+            stream: vi.fn(async () => expected),
+        });
+        const wrappedModel = wrapChatModel({
+            model,
+            middleware: createLangfuseMiddleware(),
+        });
+
+        // Act
+        const chatStream = await stream({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Hi' }],
+        });
+        deferred.resolve(createGenerateResult(''));
+        await chatStream.result;
+        const observation = expectDefined(observations[0]);
+        await vi.waitFor(() => {
+            expect(observation.end).toHaveBeenCalledTimes(1);
+        });
+
+        // Assert
+        for (const [attributes] of observation.update.mock.calls) {
+            expect(attributes).not.toHaveProperty('completionStartTime');
+        }
+    });
+
     it('records stream errors and ends the observation', async () => {
         const deferred = createDeferred<GenerateResult>();
         const expected: ChatStream = {
@@ -604,7 +767,10 @@ describe('@core-ai/langfuse', () => {
         });
         await Promise.resolve();
 
-        expect(observation.update).toHaveBeenNthCalledWith(2, {
+        expect(observation.update).toHaveBeenCalledWith({
+            completionStartTime: expect.any(Date),
+        });
+        expect(observation.update).toHaveBeenLastCalledWith({
             usageDetails: {
                 input: 5,
                 output: 3,
