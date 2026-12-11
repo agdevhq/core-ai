@@ -1274,6 +1274,7 @@ describe('reasoning support', () => {
     });
 
     it.each([
+        'gpt-6.3-astra',
         'gpt-6.2-astra',
         'gpt-6.2-sol',
         'gpt-6.1-sol',
@@ -1346,6 +1347,7 @@ describe('reasoning support', () => {
     });
 
     it.each([
+        'gpt-6.3-astra',
         'gpt-6.2-astra',
         'gpt-6.2-sol',
         'gpt-6.1-sol',
@@ -1360,6 +1362,7 @@ describe('reasoning support', () => {
     });
 
     it.each([
+        'gpt-6.3-astra',
         'gpt-6.2-astra',
         'gpt-6.2-sol',
         'gpt-6.1-sol',
@@ -1378,6 +1381,7 @@ describe('reasoning support', () => {
     );
 
     it.each([
+        'gpt-6.3-astra',
         'gpt-6.2-astra',
         'gpt-6.2-sol',
         'gpt-6.1-sol',
@@ -1396,6 +1400,28 @@ describe('reasoning support', () => {
                 },
             })
         ).toThrowError(/does not support tool calling on Chat Completions/);
+    });
+
+    it('should reject gpt-6.3-astra audio on Chat Completions', () => {
+        expect(() =>
+            createGenerateRequest('gpt-6.3-astra', {
+                messages: [
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'audio',
+                                source: {
+                                    type: 'base64',
+                                    mediaType: 'audio/wav',
+                                    data: 'base64-audio',
+                                },
+                            },
+                        ],
+                    },
+                ],
+            })
+        ).toThrowError(/Responses API/);
     });
 
     it.each(['gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-sol'])(

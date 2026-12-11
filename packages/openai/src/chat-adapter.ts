@@ -123,6 +123,8 @@ type ConvertMessagesOptions = {
      * and function call outputs.
      */
     nativeToolDiscovery?: NativeToolDiscovery;
+    /** Maps audio parts to Responses `input_audio` data URLs. */
+    acceptAudio?: boolean;
 };
 
 type NativeToolDiscovery = {
@@ -148,6 +150,15 @@ const ENCRYPTED_REASONING_INCLUDE = 'reasoning.encrypted_content';
 const REASONING_SUMMARY_SEPARATOR = '\n\n';
 const RESPONSES_AUDIO_REJECTION =
     'OpenAI Responses does not accept audio input; use provider.chat.chatModel() with an audio-capable Chat Completions model';
+
+const RESPONSES_AUDIO_MEDIA_TYPES: Readonly<Record<string, string>> = {
+    'audio/wav': 'audio/wav',
+    'audio/mp3': 'audio/mpeg',
+    'audio/mpeg': 'audio/mpeg',
+    'audio/mp4': 'audio/mp4',
+    'audio/webm': 'audio/webm',
+    'audio/ogg': 'audio/ogg',
+};
 
 export function convertMessages(
     messages: Message[],
@@ -207,7 +218,8 @@ export function convertMessages(
                 message,
                 includeReasoning,
                 providerId,
-                nativeToolDiscovery
+                nativeToolDiscovery,
+                options.acceptAudio ?? false
             )
         );
     }
@@ -220,7 +232,8 @@ function convertMessage(
     message: Message,
     includeReasoning: boolean,
     providerId: string,
-    nativeToolDiscovery: NativeToolDiscoveryState | undefined
+    nativeToolDiscovery: NativeToolDiscoveryState | undefined,
+    acceptAudio: boolean
 ): ResponseInputItem[] {
     if (message.role === 'system') {
         return [
@@ -238,7 +251,9 @@ function convertMessage(
                 content:
                     typeof message.content === 'string'
                         ? message.content
-                        : message.content.map(convertUserContentPart),
+                        : message.content.map((part) =>
+                              convertUserContentPart(part, acceptAudio)
+                          ),
             } as ResponseInputItem,
         ];
     }
@@ -462,7 +477,28 @@ function createReasoningProviderMetadata(
     };
 }
 
-function convertUserContentPart(part: UserContentPart) {
+function toResponsesAudioDataUrl(source: {
+    mediaType: string;
+    data: string;
+}): string {
+    if (source.mediaType.toLowerCase() === 'audio/pcm') {
+        throw new ValidationError(
+            'OpenAI Responses raw PCM audio requires a sample rate, which audio parts do not include. Send audio/wav, audio/mpeg, audio/mp4, audio/webm, or audio/ogg'
+        );
+    }
+
+    const mediaType =
+        RESPONSES_AUDIO_MEDIA_TYPES[source.mediaType.toLowerCase()];
+    if (mediaType === undefined) {
+        throw new ValidationError(
+            `unsupported audio media type "${source.mediaType}"; OpenAI Responses accepts audio/wav, audio/mp3, audio/mpeg, audio/mp4, audio/webm, and audio/ogg`
+        );
+    }
+
+    return `data:${mediaType};base64,${source.data}`;
+}
+
+function convertUserContentPart(part: UserContentPart, acceptAudio: boolean) {
     if (part.type === 'text') {
         return {
             type: 'input_text' as const,
@@ -483,7 +519,14 @@ function convertUserContentPart(part: UserContentPart) {
     }
 
     if (part.type === 'audio') {
-        throw new ValidationError(RESPONSES_AUDIO_REJECTION);
+        if (!acceptAudio) {
+            throw new ValidationError(RESPONSES_AUDIO_REJECTION);
+        }
+
+        return {
+            type: 'input_audio' as const,
+            audio_url: toResponsesAudioDataUrl(part.source),
+        };
     }
 
     return {
@@ -584,6 +627,7 @@ function createRequestBase(
         store: false as const,
         input: convertMessages(options.messages, {
             includeReasoning: capabilities.reasoning.mode !== 'unsupported',
+            acceptAudio: capabilities.modalities.input.includes('audio'),
             providerId,
             ...(toolDiscovery.rendering === 'native'
                 ? {

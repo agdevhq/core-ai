@@ -23,11 +23,13 @@ import {
     getEmulatedToolSet,
     getProviderMetadata,
     resolveToolDiscovery,
+    UnsupportedInputModalityError,
     ValidationError,
     validateMessages,
 } from '@core-ai/core-ai';
 import {
     getOpenAIModelCapabilities,
+    toOpenAIChatCompletionsCapabilities,
     type OpenAIChatCompletionsCapabilities,
     type OpenAICompatibleModelCapabilities,
     toOpenAIReasoningEffort,
@@ -279,6 +281,35 @@ function createRequest(
     };
 }
 
+const CHAT_COMPLETIONS_RESPONSES_AUDIO_REJECTION =
+    "OpenAI serves this model's audio input on the Responses API; use provider.chatModel()";
+
+function validateChatCompletionsMessages(options: {
+    messages: GenerateOptions['messages'];
+    capabilities: OpenAICompatibleModelCapabilities;
+    modelId: string;
+    providerId: string;
+    responsesAudioInput: boolean;
+}): void {
+    try {
+        validateMessages({
+            messages: options.messages,
+            capabilities: options.capabilities,
+            modelId: options.modelId,
+            providerId: options.providerId,
+        });
+    } catch (error) {
+        if (
+            options.responsesAudioInput &&
+            error instanceof UnsupportedInputModalityError &&
+            error.unsupportedModalities.includes('audio')
+        ) {
+            error.message = `${error.message}. ${CHAT_COMPLETIONS_RESPONSES_AUDIO_REJECTION}`;
+        }
+        throw error;
+    }
+}
+
 function createRequestBase(
     modelId: string,
     options: GenerateOptions,
@@ -305,17 +336,22 @@ function createRequestBase(
         );
     }
 
+    const capabilities = toOpenAIChatCompletionsCapabilities(
+        adapterOptions.capabilities
+    );
     validateReasoningConfig(
         modelId,
         options,
-        adapterOptions.capabilities,
+        capabilities,
         adapterOptions.providerId
     );
-    validateMessages({
+    validateChatCompletionsMessages({
         messages: options.messages,
-        capabilities: adapterOptions.capabilities,
+        capabilities,
         modelId,
         providerId: adapterOptions.providerId,
+        responsesAudioInput:
+            adapterOptions.capabilities.responsesAudioInput === true,
     });
 
     return {
