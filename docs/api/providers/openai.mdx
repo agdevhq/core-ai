@@ -96,6 +96,7 @@ const imageGen = openai.imageModel('gpt-image-1');
 <AccordionGroup>
   <Accordion title="GPT-6 Series" icon="star">
     <ul>
+      <li><strong>gpt-6.3-astra</strong> - Flagship model for complex coding, visual design, and research</li>
       <li><strong>gpt-6.2-astra</strong> - Most capable model for the hardest projects, from coding and computer use to document work</li>
       <li><strong>gpt-6.2-astra-healthcare</strong> - GPT-6.2 Astra with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6.2-sol</strong> - Everyday model for coding and agent workflows at scale</li>
@@ -267,8 +268,9 @@ Use `@core-ai/openai-compat` if it returns nonstandard compatible fields.
 `ChatModel.capabilities` describes the selected model and API. The exported
 `getOpenAIModelCapabilities(modelId)` helper returns the registry capabilities
 for a model ID. Each model factory then applies its API's restrictions: the
-Responses factory drops audio input, and the Chat Completions factory reports
-`tools.toolDiscovery` as `'emulated'`.
+Responses factory drops audio input unless `responsesAudioInput` is set, and
+the Chat Completions factory reports `tools.toolDiscovery` as `'emulated'` and
+drops audio when `responsesAudioInput` is set.
 
 ### Custom model capabilities
 
@@ -309,6 +311,10 @@ const provider = createOpenAIProvider(
 ```
 
 `compatibility: true` applies the same wire behavior as `createOpenAICompat()`.
+
+Set `responsesAudioInput: true` when the endpoint accepts audio on the Responses
+API. Chat Completions then omits audio. Omit it, or set it to `false`, to keep
+audio on Chat Completions.
 
 Set `nativeMaxEffort: true` to send the core `max` effort as `max`, or `false`
 to send it as `xhigh`. When you omit it, known OpenAI model IDs keep their
@@ -425,7 +431,7 @@ if (model.capabilities.reasoning.mode !== 'unsupported') {
 const capabilities = getOpenAIModelCapabilities('gpt-5.2');
 ```
 
-`reasoning.mode` is `always-on` for `gpt-6.2-astra`,
+`reasoning.mode` is `always-on` for `gpt-6.3-astra`, `gpt-6.2-astra`,
 `gpt-6.2-astra-healthcare`, `gpt-6.2-sol`, `gpt-6.2-sol-healthcare`,
 `gpt-6.1-sol`, `gpt-6.1-sol-healthcare`, `gpt-6.1-terra`, `gpt-6-astra`,
 `gpt-6-astra-healthcare`, `gpt-6-sol`, and `gpt-6-luna`.
@@ -443,13 +449,15 @@ select `max_tokens` or `max_completion_tokens`; the Responses API is unaffected.
 
 `modalities.input` is `['text', 'image', 'file']` for the GPT-4, GPT-5, and
 GPT-6 families, `o1`, `o3`, `o3-pro`, and `o4-mini` (image sources: `base64` and
-`url`). It is `['text']` for `gpt-3.5-turbo`, `o1-mini`, and `o3-mini`. Model
+`url`). `gpt-6.3-astra` also includes `audio` on the Responses model. It is
+`['text']` for `gpt-3.5-turbo`, `o1-mini`, and `o3-mini`. Model
 IDs outside the registry allow image and file input but do not advertise audio.
 `modalities.output` is `['text']` for all chat models.
 
 ### Audio input
 
-Audio input is available only through Chat Completions:
+Audio input is available through Chat Completions for the audio models, and
+through the Responses API for `gpt-6.3-astra`.
 
 ```typescript
 import { readFile } from 'fs/promises';
@@ -481,15 +489,51 @@ const result = await generate({
 The audio model IDs listed above advertise `modalities.input` as
 `['text', 'audio']` on `openai.chat.chatModel()`. The adapter accepts
 `audio/wav`, `audio/mp3`, and `audio/mpeg`; both MP3 MIME types map to the
-native `mp3` format. `openai.chatModel()` uses the Responses API, does not
-advertise audio, and rejects audio input with guidance to use Chat Completions.
+native `mp3` format. Those models do not advertise audio on `openai.chatModel()`,
+and the Responses API rejects their audio input with guidance to use Chat
+Completions.
+
+`gpt-6.3-astra` advertises `['text', 'image', 'file', 'audio']` on
+`openai.chatModel()`. Inline audio is sent as an `input_audio` data URL. The
+adapter accepts `audio/wav`, `audio/mp3`, `audio/mpeg`, `audio/mp4`,
+`audio/webm`, and `audio/ogg`. `audio/mp3` is sent as `audio/mpeg`. Raw PCM is
+rejected because the audio part does not include a sample rate. Chat Completions
+for this model does not advertise audio.
+
+```typescript
+import { readFile } from 'fs/promises';
+
+const audioData = (await readFile('clip.mp3')).toString('base64');
+const model = openai.chatModel('gpt-6.3-astra');
+
+await generate({
+    model,
+    messages: [
+        {
+            role: 'user',
+            content: [
+                { type: 'text', text: 'What interrupted the speaker?' },
+                {
+                    type: 'audio',
+                    source: {
+                        type: 'base64',
+                        mediaType: 'audio/mpeg',
+                        data: audioData,
+                    },
+                },
+            ],
+        },
+    ],
+});
+```
+
 Unknown model IDs do not advertise audio. Output remains text-only.
 
 Reasoning support depends on the selected model family:
 
 | Models                                                                                                           | Supported effort levels            |
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`         | `low`, `medium`, `high`, `max`     |
+| `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` | `low`, `medium`, `high`, `max` |
 | `gpt-6.2-astra-healthcare`, `gpt-6.2-sol-healthcare`, `gpt-6.1-sol-healthcare`, `gpt-6-astra-healthcare`         | `low`, `medium`, `high`, `max`     |
 | `gpt-5.6-sol`                                                                                                    | `low`, `medium`, `high`, `max`     |
 | `gpt-5.6-terra`                                                                                                  | `low`, `medium`, `high`            |
@@ -519,9 +563,9 @@ Reasoning support depends on the selected model family:
     [Custom model capabilities](#custom-model-capabilities)). `minimal` on
     GPT-6 is clamped to `low`.
 
-    GPT-6 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, and GPT-6.1 Terra do
-    not support tool calling on Chat Completions. Use `chatModel()` (the
-    Responses API).
+    GPT-6.3 Astra, GPT-6 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, and
+    GPT-6.1 Terra do not support tool calling on Chat Completions. Use
+    `chatModel()` (the Responses API).
     The Healthcare configurations `gpt-6.2-astra-healthcare`,
     `gpt-6.2-sol-healthcare`, `gpt-6.1-sol-healthcare`, and
     `gpt-6-astra-healthcare` are available only on the Responses API and share

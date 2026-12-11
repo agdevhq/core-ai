@@ -50,6 +50,20 @@ describe('createOpenAIProvider', () => {
         );
     });
 
+    it('should advertise gpt-6.3-astra audio on the Responses API', () => {
+        const provider = createOpenAIProvider({
+            client: createMockClient(),
+        });
+
+        expect(
+            provider.chatModel('gpt-6.3-astra').capabilities.modalities.input
+        ).toEqual(['text', 'image', 'file', 'audio']);
+        expect(
+            provider.chat.chatModel('gpt-6.3-astra').capabilities.modalities
+                .input
+        ).toEqual(['text', 'image', 'file']);
+    });
+
     it('should advertise audio only on Chat Completions audio models', () => {
         const provider = createOpenAIProvider({
             client: createMockClient(),
