@@ -35,6 +35,7 @@ describe('getOpenAIModelCapabilities', () => {
     });
 
     it.each([
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -234,6 +235,14 @@ describe('getOpenAIModelCapabilities', () => {
             getOpenAIModelCapabilities('gpt-6-astra')
         );
         expect(
+            getOpenAIModelCapabilities('gpt-6.3-astra-healthcare-20261211')
+        ).toEqual(getOpenAIModelCapabilities('gpt-6.3-astra-healthcare'));
+        expect(
+            getOpenAIModelCapabilities(
+                'ft:gpt-6.3-astra-healthcare:acme::abc123'
+            )
+        ).toEqual(getOpenAIModelCapabilities('gpt-6.3-astra-healthcare'));
+        expect(
             getOpenAIModelCapabilities('gpt-6.2-astra-healthcare-20261124')
         ).toEqual(getOpenAIModelCapabilities('gpt-6.2-astra-healthcare'));
         expect(
@@ -401,6 +410,13 @@ describe('toOpenAIReasoningEffort', () => {
         );
         expect(toEffortForModel('max', 'gpt-6.1-terra')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra')).toBe('max');
+        expect(toEffortForModel('max', 'gpt-6.3-astra-healthcare')).toBe('max');
+        expect(
+            toEffortForModel('max', 'gpt-6.3-astra-healthcare-20261211')
+        ).toBe('max');
+        expect(
+            toEffortForModel('max', 'ft:gpt-6.3-astra-healthcare:acme::abc123')
+        ).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra-healthcare')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6-astra-healthcare')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-sol')).toBe('max');
