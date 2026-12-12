@@ -42,6 +42,7 @@ describe('getOpenAIModelCapabilities', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
         'gpt-6-astra-healthcare',
     ])(
@@ -71,7 +72,7 @@ describe('getOpenAIModelCapabilities', () => {
         }
     );
 
-    it.each(['gpt-6-sol', 'gpt-6-luna'])(
+    it.each(['gpt-6-sol', 'gpt-6-luna', 'gpt-6-luna-healthcare'])(
         'should return always-on capabilities with supported Chat Completions tools for %s',
         (modelId) => {
             const capabilities = getOpenAIModelCapabilities(modelId);
@@ -227,6 +228,12 @@ describe('getOpenAIModelCapabilities', () => {
         expect(getOpenAIModelCapabilities('gpt-6.1-terra-20261027')).toEqual(
             getOpenAIModelCapabilities('gpt-6.1-terra')
         );
+        expect(
+            getOpenAIModelCapabilities('gpt-6.1-terra-healthcare-20261211')
+        ).toEqual(getOpenAIModelCapabilities('gpt-6.1-terra-healthcare'));
+        expect(
+            getOpenAIModelCapabilities('gpt-6-luna-healthcare-20261211')
+        ).toEqual(getOpenAIModelCapabilities('gpt-6-luna-healthcare'));
         expect(getOpenAIModelCapabilities('gpt-6-sol-20260922')).toEqual(
             getOpenAIModelCapabilities('gpt-6-sol')
         );
@@ -282,6 +289,15 @@ describe('getOpenAIModelCapabilities', () => {
         expect(fineTunedCurrent.chatCompletions.maxTokensParameter).toBe(
             'max_tokens'
         );
+
+        expect(
+            getOpenAIModelCapabilities(
+                'ft:gpt-6.1-terra-healthcare:acme::abc123'
+            )
+        ).toEqual(getOpenAIModelCapabilities('gpt-6.1-terra-healthcare'));
+        expect(
+            getOpenAIModelCapabilities('ft:gpt-6-luna-healthcare:acme::abc123')
+        ).toEqual(getOpenAIModelCapabilities('gpt-6-luna-healthcare'));
     });
 
     it.each(['gpt-5-mini', 'o3', 'o1-mini', 'gpt-4.1', 'gpt-4o'])(
@@ -400,6 +416,10 @@ describe('toOpenAIReasoningEffort', () => {
             'max'
         );
         expect(toEffortForModel('max', 'gpt-6.1-terra')).toBe('max');
+        expect(toEffortForModel('max', 'gpt-6.1-terra-healthcare')).toBe('max');
+        expect(
+            toEffortForModel('max', 'ft:gpt-6.1-terra-healthcare:acme::abc123')
+        ).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra-healthcare')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6-astra-healthcare')).toBe('max');
@@ -410,6 +430,10 @@ describe('toOpenAIReasoningEffort', () => {
         expect(toEffortForModel('max', 'ft:gpt-6-luna:acme::abc123')).toBe(
             'max'
         );
+        expect(toEffortForModel('max', 'gpt-6-luna-healthcare')).toBe('max');
+        expect(
+            toEffortForModel('max', 'ft:gpt-6-luna-healthcare:acme::abc123')
+        ).toBe('max');
         expect(toEffortForModel('high', 'gpt-6-luna')).toBe('high');
     });
 

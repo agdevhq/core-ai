@@ -1278,6 +1278,7 @@ describe('reasoning support', () => {
         'gpt-6.2-sol',
         'gpt-6.1-sol',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
     ])('should send max effort for %s', (modelId) => {
         const maxRequest = createGenerateRequest(modelId, {
@@ -1350,6 +1351,7 @@ describe('reasoning support', () => {
         'gpt-6.2-sol',
         'gpt-6.1-sol',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-sol',
     ])('should clamp minimal effort to low for %s', (modelId) => {
         const clamped = createGenerateRequest(modelId, {
@@ -1364,7 +1366,9 @@ describe('reasoning support', () => {
         'gpt-6.2-sol',
         'gpt-6.1-sol',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-luna',
+        'gpt-6-luna-healthcare',
     ])(
         'should reject sampling params for %s when reasoning stays enabled',
         (modelId) => {
@@ -1382,6 +1386,7 @@ describe('reasoning support', () => {
         'gpt-6.2-sol',
         'gpt-6.1-sol',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
     ])('should reject Chat Completions tools for %s', (modelId) => {
         expect(() =>
@@ -1398,7 +1403,12 @@ describe('reasoning support', () => {
         ).toThrowError(/does not support tool calling on Chat Completions/);
     });
 
-    it.each(['gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-sol'])(
+    it.each([
+        'gpt-6-sol',
+        'gpt-6-luna',
+        'gpt-6-luna-healthcare',
+        'gpt-5.6-sol',
+    ])(
         'should leave Chat Completions tool requests unchanged for %s',
         (modelId) => {
             const request = createGenerateRequest(modelId, {
@@ -1417,7 +1427,12 @@ describe('reasoning support', () => {
         }
     );
 
-    it.each(['gpt-6-sol', 'gpt-6-luna', 'gpt-5.6-sol'])(
+    it.each([
+        'gpt-6-sol',
+        'gpt-6-luna',
+        'gpt-6-luna-healthcare',
+        'gpt-5.6-sol',
+    ])(
         'should forward reasoning with Chat Completions tools for %s',
         (modelId) => {
             const request = createGenerateRequest(modelId, {
@@ -1437,7 +1452,7 @@ describe('reasoning support', () => {
         }
     );
 
-    it.each(['gpt-6-sol', 'gpt-6-luna'])(
+    it.each(['gpt-6-sol', 'gpt-6-luna', 'gpt-6-luna-healthcare'])(
         'should reject sampling params for Chat Completions tools when reasoning stays enabled on %s',
         (modelId) => {
             expect(() =>

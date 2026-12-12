@@ -165,9 +165,12 @@ const GPT_5_HIGH_REASONING_CAPABILITIES = createCapabilities({
 // reject Chat Completions function tools; Astra, GPT-6.2 Astra, GPT-6.2 Sol,
 // and GPT-6.1 Sol also do not accept `none`. GPT-6 Sol and Luna keep function
 // calling supported, so the adapter forwards tools and reasoning unchanged, the
-// same as GPT-5.6. The Healthcare configurations of GPT-6.2 Astra, GPT-6
-// Astra, GPT-6.2 Sol, and GPT-6.1 Sol pair the base model with a clinical
-// harness on the Responses API and share the base model's profile.
+// same as GPT-5.6. Terra and Luna publish `none` and `xhigh`, which are not
+// separate values in this effort set, so those ids and their Healthcare
+// configurations keep the family profile. Healthcare configurations pair the
+// base model with a clinical harness on the Responses API and share the base
+// model's profile: GPT-6.2 Astra, GPT-6 Astra, GPT-6.2 Sol, GPT-6.1 Sol,
+// GPT-6.1 Terra, and GPT-6 Luna.
 const GPT_6_EFFORTS = [
     'low',
     'medium',
@@ -284,10 +287,12 @@ export const OPENAI_MODEL_CAPABILITIES = {
     'gpt-6.1-sol': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.1-sol-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.1-terra': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
+    'gpt-6.1-terra-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6-astra': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6-astra-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6-sol': GPT_6_SOL_LUNA_CAPABILITIES,
     'gpt-6-luna': GPT_6_SOL_LUNA_CAPABILITIES,
+    'gpt-6-luna-healthcare': GPT_6_SOL_LUNA_CAPABILITIES,
     'gpt-5.6-sol': GPT_5_4_MAX_REASONING_CAPABILITIES,
     'gpt-5.6-terra': withNativeToolDiscovery(
         SAMPLING_RESTRICTED_STANDARD_CAPABILITIES
