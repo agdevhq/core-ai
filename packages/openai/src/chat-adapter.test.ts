@@ -758,6 +758,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -788,6 +789,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -874,6 +876,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -895,6 +898,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
