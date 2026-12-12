@@ -765,6 +765,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-sol',
     ])(
         'should request encrypted reasoning and forward tools for %s without an effort override',
@@ -795,6 +796,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
         'gpt-6-astra-healthcare',
     ])('should send max effort for %s', (modelId) => {
@@ -881,7 +883,9 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-luna',
+        'gpt-6-luna-healthcare',
     ])('should clamp minimal effort to low for %s', (modelId) => {
         const clamped = createGenerateRequest(modelId, {
             messages: [{ role: 'user', content: 'Hi' }],
@@ -902,9 +906,11 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
         'gpt-6-astra-healthcare',
         'gpt-6-luna',
+        'gpt-6-luna-healthcare',
     ])(
         'should reject sampling params for %s even when reasoning is omitted',
         (modelId) => {
