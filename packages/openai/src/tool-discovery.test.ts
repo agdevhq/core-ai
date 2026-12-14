@@ -140,6 +140,9 @@ describe('tool discovery capability', () => {
             getOpenAIModelCapabilities('gpt-6-sol').tools.toolDiscovery
         ).toBe('native');
         expect(
+            getOpenAIModelCapabilities('gpt-6.3-astra').tools.toolDiscovery
+        ).toBe('native');
+        expect(
             getOpenAIModelCapabilities(EMULATED_MODEL).tools.toolDiscovery
         ).toBe('emulated');
         expect(

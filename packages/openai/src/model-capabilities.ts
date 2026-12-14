@@ -35,11 +35,18 @@ export type OpenAICompatibleModelCapabilities = ModelCapabilities & {
      * model IDs keep their built-in mapping and other models get `xhigh`.
      */
     nativeMaxEffort?: boolean;
+    /**
+     * When true, audio input stays on the Responses API and is omitted from
+     * Chat Completions. When false or omitted, audio stays on Chat Completions
+     * and is omitted from Responses.
+     */
+    responsesAudioInput?: boolean;
 };
 
 export type OpenAIModelCapabilities = OpenAICompatibleModelCapabilities & {
     chatCompletions: OpenAIChatCompletionsCapabilities;
     nativeMaxEffort: boolean;
+    responsesAudioInput: boolean;
 };
 
 const STANDARD_EFFORTS = [
@@ -71,6 +78,11 @@ const OPENAI_AUDIO_INPUT_MODALITIES = {
     output: ['text'],
 } as const satisfies ModelCapabilities['modalities'];
 
+const GPT_6_3_ASTRA_MODALITIES = {
+    input: ['text', 'image', 'file', 'audio'],
+    output: ['text'],
+} as const satisfies ModelCapabilities['modalities'];
+
 type CapabilitiesConfig = {
     supportedEfforts: readonly ReasoningEffort[];
     restrictsSamplingParams: boolean;
@@ -80,6 +92,7 @@ type CapabilitiesConfig = {
     reasoningMode?: 'optional' | 'always-on';
     functionCalling?: OpenAIChatCompletionsFunctionCalling;
     nativeMaxEffort?: boolean;
+    responsesAudioInput?: boolean;
 };
 
 function createCapabilities({
@@ -91,6 +104,7 @@ function createCapabilities({
     reasoningMode = 'optional',
     functionCalling = 'supported',
     nativeMaxEffort = false,
+    responsesAudioInput = false,
 }: CapabilitiesConfig): OpenAIModelCapabilities {
     return {
         reasoning: {
@@ -110,6 +124,7 @@ function createCapabilities({
             functionCalling,
         },
         nativeMaxEffort,
+        responsesAudioInput,
     };
 }
 
@@ -161,13 +176,14 @@ const GPT_5_HIGH_REASONING_CAPABILITIES = createCapabilities({
     restrictsSamplingParams: true,
 });
 // GPT-6 reasons by default. `minimal` is clamped to `low` and `max` is sent
-// as `max`. Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, and GPT-6.1 Terra
-// reject Chat Completions function tools; Astra, GPT-6.2 Astra, GPT-6.2 Sol,
-// and GPT-6.1 Sol also do not accept `none`. GPT-6 Sol and Luna keep function
-// calling supported, so the adapter forwards tools and reasoning unchanged, the
-// same as GPT-5.6. The Healthcare configurations of GPT-6.2 Astra, GPT-6
-// Astra, GPT-6.2 Sol, and GPT-6.1 Sol pair the base model with a clinical
-// harness on the Responses API and share the base model's profile.
+// as `max`. Astra, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, and
+// GPT-6.1 Terra reject Chat Completions function tools; Astra, GPT-6.2 Astra,
+// GPT-6.2 Sol, and GPT-6.1 Sol also do not accept `none`. GPT-6 Sol and Luna
+// keep function calling supported, so the adapter forwards tools and reasoning
+// unchanged, the same as GPT-5.6. The Healthcare configurations of GPT-6.2
+// Astra, GPT-6 Astra, GPT-6.2 Sol, and GPT-6.1 Sol pair the base model with a
+// clinical harness on the Responses API and share the base model's profile.
+// GPT-6.3 Astra also accepts audio on the Responses API.
 const GPT_6_EFFORTS = [
     'low',
     'medium',
@@ -183,6 +199,11 @@ const GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES = withNativeToolDiscovery(
         nativeMaxEffort: true,
     })
 );
+const GPT_6_3_ASTRA_CAPABILITIES = {
+    ...GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
+    modalities: GPT_6_3_ASTRA_MODALITIES,
+    responsesAudioInput: true,
+} as const satisfies OpenAIModelCapabilities;
 const GPT_6_SOL_LUNA_CAPABILITIES = withNativeToolDiscovery(
     createCapabilities({
         supportedEfforts: GPT_6_EFFORTS,
@@ -230,6 +251,7 @@ function createNoReasoningCapabilities({
             functionCalling,
         },
         nativeMaxEffort: false,
+        responsesAudioInput: false,
     };
 }
 
@@ -277,6 +299,7 @@ const LEGACY_NO_STRICT_TOOLS_TEXT_ONLY_CAPABILITIES =
 
 export const OPENAI_MODEL_CAPABILITIES = {
     'gpt-4o-2024-05-13': LEGACY_NO_STRICT_TOOLS_CAPABILITIES,
+    'gpt-6.3-astra': GPT_6_3_ASTRA_CAPABILITIES,
     'gpt-6.2-astra': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.2-astra-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.2-sol': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
@@ -376,13 +399,15 @@ export function getFineTuneBaseModelId(modelId: string): string | undefined {
     return FINE_TUNE_MODEL_ID_PATTERN.exec(modelId)?.[1];
 }
 
-export function toOpenAIResponsesCapabilities<
-    TCapabilities extends ModelCapabilities,
->(capabilities: TCapabilities): TCapabilities {
-    if (!capabilities.modalities.input.includes('audio')) {
-        return capabilities;
-    }
+function hasResponsesAudioInput(
+    capabilities: ModelCapabilities & { responsesAudioInput?: boolean }
+): boolean {
+    return capabilities.responsesAudioInput === true;
+}
 
+function withoutAudioInput<TCapabilities extends ModelCapabilities>(
+    capabilities: TCapabilities
+): TCapabilities {
     return {
         ...capabilities,
         modalities: {
@@ -394,18 +419,46 @@ export function toOpenAIResponsesCapabilities<
     };
 }
 
+/**
+ * Responses drops audio unless `responsesAudioInput` is set. Chat Completions
+ * audio models keep the default and are served through `provider.chat`.
+ */
+export function toOpenAIResponsesCapabilities<
+    TCapabilities extends ModelCapabilities,
+>(capabilities: TCapabilities): TCapabilities {
+    if (
+        !capabilities.modalities.input.includes('audio') ||
+        hasResponsesAudioInput(capabilities)
+    ) {
+        return capabilities;
+    }
+
+    return withoutAudioInput(capabilities);
+}
+
 /** Chat Completions has no deferred tool loading. */
 export function toOpenAIChatCompletionsCapabilities<
     TCapabilities extends ModelCapabilities,
 >(capabilities: TCapabilities): TCapabilities {
-    if (capabilities.tools.toolDiscovery === 'emulated') {
-        return capabilities;
+    const chatCapabilities =
+        capabilities.tools.toolDiscovery === 'emulated'
+            ? capabilities
+            : {
+                  ...capabilities,
+                  tools: {
+                      ...capabilities.tools,
+                      toolDiscovery: 'emulated',
+                  },
+              };
+
+    if (
+        !hasResponsesAudioInput(capabilities) ||
+        !chatCapabilities.modalities.input.includes('audio')
+    ) {
+        return chatCapabilities;
     }
 
-    return {
-        ...capabilities,
-        tools: { ...capabilities.tools, toolDiscovery: 'emulated' },
-    };
+    return withoutAudioInput(chatCapabilities);
 }
 
 export function normalizeModelId(modelId: string): string {
