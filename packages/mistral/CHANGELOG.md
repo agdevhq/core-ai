@@ -1,5 +1,11 @@
 # @core-ai/mistral
 
+## 0.39.7
+
+### Patch Changes
+
+- @core-ai/core-ai@0.39.7
+
 ## 0.39.6
 
 ### Patch Changes
