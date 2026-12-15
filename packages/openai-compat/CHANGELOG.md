@@ -1,5 +1,13 @@
 # @core-ai/openai-compat
 
+## 0.39.8
+
+### Patch Changes
+
+- Updated dependencies [c53a646]
+    - @core-ai/openai@0.39.8
+    - @core-ai/core-ai@0.39.8
+
 ## 0.39.7
 
 ### Patch Changes
