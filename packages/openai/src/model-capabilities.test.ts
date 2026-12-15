@@ -107,7 +107,7 @@ describe('getOpenAIModelCapabilities', () => {
         ).toBe('emulated');
     });
 
-    it.each(['gpt-6-sol', 'gpt-6-luna'])(
+    it.each(['gpt-6-sol', 'gpt-6-luna', 'gpt-6-luna-healthcare'])(
         'should return always-on capabilities with supported Chat Completions tools for %s',
         (modelId) => {
             const capabilities = getOpenAIModelCapabilities(modelId);
@@ -275,6 +275,9 @@ describe('getOpenAIModelCapabilities', () => {
         expect(
             getOpenAIModelCapabilities('gpt-6-astra-healthcare-20261124')
         ).toEqual(getOpenAIModelCapabilities('gpt-6-astra-healthcare'));
+        expect(
+            getOpenAIModelCapabilities('gpt-6-luna-healthcare-20261211')
+        ).toEqual(getOpenAIModelCapabilities('gpt-6-luna-healthcare'));
     });
 
     it('should apply defaults for unknown models', () => {
@@ -447,6 +450,7 @@ describe('toOpenAIReasoningEffort', () => {
         expect(toEffortForModel('max', 'ft:gpt-6-luna:acme::abc123')).toBe(
             'max'
         );
+        expect(toEffortForModel('max', 'gpt-6-luna-healthcare')).toBe('max');
         expect(toEffortForModel('high', 'gpt-6-luna')).toBe('high');
     });
 

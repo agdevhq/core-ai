@@ -882,6 +882,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
         'gpt-6-luna',
+        'gpt-6-luna-healthcare',
     ])('should clamp minimal effort to low for %s', (modelId) => {
         const clamped = createGenerateRequest(modelId, {
             messages: [{ role: 'user', content: 'Hi' }],
@@ -905,6 +906,7 @@ describe('createGenerateRequest', () => {
         'gpt-6-astra',
         'gpt-6-astra-healthcare',
         'gpt-6-luna',
+        'gpt-6-luna-healthcare',
     ])(
         'should reject sampling params for %s even when reasoning is omitted',
         (modelId) => {
