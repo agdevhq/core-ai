@@ -72,40 +72,44 @@ describe('getOpenAIModelCapabilities', () => {
         }
     );
 
-    it('should return always-on capabilities with Responses audio for gpt-6.3-astra', () => {
-        const capabilities = getOpenAIModelCapabilities('gpt-6.3-astra');
-        expect(capabilities.reasoning.mode).toBe('always-on');
-        expect(capabilities.reasoning.supportedEfforts).toEqual([
-            'low',
-            'medium',
-            'high',
-            'max',
-        ]);
-        expect(capabilities.reasoning.restrictsSamplingParams).toBe(true);
-        expect(capabilities.chatCompletions.functionCalling).toBe(
-            'unsupported'
-        );
-        expect(capabilities.nativeMaxEffort).toBe(true);
-        expect(capabilities.responsesAudioInput).toBe(true);
-        expect(capabilities.tools.toolDiscovery).toBe('native');
-        expect(capabilities.modalities.input).toEqual([
-            'text',
-            'image',
-            'file',
-            'audio',
-        ]);
-        expect(capabilities.modalities.output).toEqual(['text']);
-        expect(
-            toOpenAIResponsesCapabilities(capabilities).modalities.input
-        ).toEqual(['text', 'image', 'file', 'audio']);
-        expect(
-            toOpenAIChatCompletionsCapabilities(capabilities).modalities.input
-        ).toEqual(['text', 'image', 'file']);
-        expect(
-            toOpenAIChatCompletionsCapabilities(capabilities).tools
-                .toolDiscovery
-        ).toBe('emulated');
-    });
+    it.each(['gpt-6.3-astra', 'gpt-6.3-astra-healthcare'])(
+        'should return always-on capabilities with Responses audio for %s',
+        (modelId) => {
+            const capabilities = getOpenAIModelCapabilities(modelId);
+            expect(capabilities.reasoning.mode).toBe('always-on');
+            expect(capabilities.reasoning.supportedEfforts).toEqual([
+                'low',
+                'medium',
+                'high',
+                'max',
+            ]);
+            expect(capabilities.reasoning.restrictsSamplingParams).toBe(true);
+            expect(capabilities.chatCompletions.functionCalling).toBe(
+                'unsupported'
+            );
+            expect(capabilities.nativeMaxEffort).toBe(true);
+            expect(capabilities.responsesAudioInput).toBe(true);
+            expect(capabilities.tools.toolDiscovery).toBe('native');
+            expect(capabilities.modalities.input).toEqual([
+                'text',
+                'image',
+                'file',
+                'audio',
+            ]);
+            expect(capabilities.modalities.output).toEqual(['text']);
+            expect(
+                toOpenAIResponsesCapabilities(capabilities).modalities.input
+            ).toEqual(['text', 'image', 'file', 'audio']);
+            expect(
+                toOpenAIChatCompletionsCapabilities(capabilities).modalities
+                    .input
+            ).toEqual(['text', 'image', 'file']);
+            expect(
+                toOpenAIChatCompletionsCapabilities(capabilities).tools
+                    .toolDiscovery
+            ).toBe('emulated');
+        }
+    );
 
     it.each(['gpt-6-sol', 'gpt-6-luna'])(
         'should return always-on capabilities with supported Chat Completions tools for %s',
@@ -275,6 +279,9 @@ describe('getOpenAIModelCapabilities', () => {
         expect(
             getOpenAIModelCapabilities('gpt-6-astra-healthcare-20261124')
         ).toEqual(getOpenAIModelCapabilities('gpt-6-astra-healthcare'));
+        expect(
+            getOpenAIModelCapabilities('gpt-6.3-astra-healthcare-20261211')
+        ).toEqual(getOpenAIModelCapabilities('gpt-6.3-astra-healthcare'));
     });
 
     it('should apply defaults for unknown models', () => {
@@ -437,6 +444,7 @@ describe('toOpenAIReasoningEffort', () => {
         );
         expect(toEffortForModel('max', 'gpt-6.1-terra')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.3-astra')).toBe('max');
+        expect(toEffortForModel('max', 'gpt-6.3-astra-healthcare')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra-healthcare')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6-astra-healthcare')).toBe('max');

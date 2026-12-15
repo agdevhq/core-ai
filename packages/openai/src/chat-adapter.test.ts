@@ -758,6 +758,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -788,6 +789,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -874,6 +876,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -895,6 +898,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -963,42 +967,48 @@ describe('createGenerateRequest', () => {
         ).toThrowError(ValidationError);
     });
 
-    it('should send inline audio on the Responses API for gpt-6.3-astra', () => {
-        const request = createGenerateRequest('gpt-6.3-astra', {
-            messages: [
+    it.each(['gpt-6.3-astra', 'gpt-6.3-astra-healthcare'])(
+        'should send inline audio on the Responses API for %s',
+        (modelId) => {
+            const request = createGenerateRequest(modelId, {
+                messages: [
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'text',
+                                text: 'What interrupted the speaker?',
+                            },
+                            {
+                                type: 'audio',
+                                source: {
+                                    type: 'base64',
+                                    mediaType: 'audio/mp3',
+                                    data: 'base64-audio',
+                                },
+                            },
+                        ],
+                    },
+                ],
+            });
+
+            expect(request.input).toEqual([
                 {
                     role: 'user',
                     content: [
-                        { type: 'text', text: 'What interrupted the speaker?' },
                         {
-                            type: 'audio',
-                            source: {
-                                type: 'base64',
-                                mediaType: 'audio/mp3',
-                                data: 'base64-audio',
-                            },
+                            type: 'input_text',
+                            text: 'What interrupted the speaker?',
+                        },
+                        {
+                            type: 'input_audio',
+                            audio_url: 'data:audio/mpeg;base64,base64-audio',
                         },
                     ],
                 },
-            ],
-        });
-
-        expect(request.input).toEqual([
-            {
-                role: 'user',
-                content: [
-                    {
-                        type: 'input_text',
-                        text: 'What interrupted the speaker?',
-                    },
-                    {
-                        type: 'input_audio',
-                        audio_url: 'data:audio/mpeg;base64,base64-audio',
-                    },
-                ],
-            },
-        ]);
-    });
+            ]);
+        }
+    );
 
     it('should reject raw PCM audio that has no sample rate', () => {
         expect(() =>
