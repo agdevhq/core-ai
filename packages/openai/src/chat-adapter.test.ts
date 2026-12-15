@@ -758,6 +758,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -765,6 +766,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-sol',
     ])(
         'should request encrypted reasoning and forward tools for %s without an effort override',
@@ -788,6 +790,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -795,6 +798,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
         'gpt-6-astra-healthcare',
     ])('should send max effort for %s', (modelId) => {
@@ -874,6 +878,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -881,7 +886,9 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-luna',
+        'gpt-6-luna-healthcare',
     ])('should clamp minimal effort to low for %s', (modelId) => {
         const clamped = createGenerateRequest(modelId, {
             messages: [{ role: 'user', content: 'Hi' }],
@@ -895,6 +902,7 @@ describe('createGenerateRequest', () => {
 
     it.each([
         'gpt-6.3-astra',
+        'gpt-6.3-astra-healthcare',
         'gpt-6.2-astra',
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
@@ -902,9 +910,11 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
         'gpt-6-astra-healthcare',
         'gpt-6-luna',
+        'gpt-6-luna-healthcare',
     ])(
         'should reject sampling params for %s even when reasoning is omitted',
         (modelId) => {
@@ -963,42 +973,48 @@ describe('createGenerateRequest', () => {
         ).toThrowError(ValidationError);
     });
 
-    it('should send inline audio on the Responses API for gpt-6.3-astra', () => {
-        const request = createGenerateRequest('gpt-6.3-astra', {
-            messages: [
+    it.each(['gpt-6.3-astra', 'gpt-6.3-astra-healthcare'])(
+        'should send inline audio on the Responses API for %s',
+        (modelId) => {
+            const request = createGenerateRequest(modelId, {
+                messages: [
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'text',
+                                text: 'What interrupted the speaker?',
+                            },
+                            {
+                                type: 'audio',
+                                source: {
+                                    type: 'base64',
+                                    mediaType: 'audio/mp3',
+                                    data: 'base64-audio',
+                                },
+                            },
+                        ],
+                    },
+                ],
+            });
+
+            expect(request.input).toEqual([
                 {
                     role: 'user',
                     content: [
-                        { type: 'text', text: 'What interrupted the speaker?' },
                         {
-                            type: 'audio',
-                            source: {
-                                type: 'base64',
-                                mediaType: 'audio/mp3',
-                                data: 'base64-audio',
-                            },
+                            type: 'input_text',
+                            text: 'What interrupted the speaker?',
+                        },
+                        {
+                            type: 'input_audio',
+                            audio_url: 'data:audio/mpeg;base64,base64-audio',
                         },
                     ],
                 },
-            ],
-        });
-
-        expect(request.input).toEqual([
-            {
-                role: 'user',
-                content: [
-                    {
-                        type: 'input_text',
-                        text: 'What interrupted the speaker?',
-                    },
-                    {
-                        type: 'input_audio',
-                        audio_url: 'data:audio/mpeg;base64,base64-audio',
-                    },
-                ],
-            },
-        ]);
-    });
+            ]);
+        }
+    );
 
     it('should reject raw PCM audio that has no sample rate', () => {
         expect(() =>

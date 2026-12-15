@@ -180,10 +180,11 @@ const GPT_5_HIGH_REASONING_CAPABILITIES = createCapabilities({
 // GPT-6.1 Terra reject Chat Completions function tools; Astra, GPT-6.2 Astra,
 // GPT-6.2 Sol, and GPT-6.1 Sol also do not accept `none`. GPT-6 Sol and Luna
 // keep function calling supported, so the adapter forwards tools and reasoning
-// unchanged, the same as GPT-5.6. The Healthcare configurations of GPT-6.2
-// Astra, GPT-6 Astra, GPT-6.2 Sol, and GPT-6.1 Sol pair the base model with a
-// clinical harness on the Responses API and share the base model's profile.
-// GPT-6.3 Astra also accepts audio on the Responses API.
+// unchanged, the same as GPT-5.6. The Healthcare configurations of GPT-6.3
+// Astra, GPT-6.2 Astra, GPT-6 Astra, GPT-6.2 Sol, GPT-6.1 Sol, GPT-6.1 Terra,
+// and GPT-6 Luna pair the base model with a clinical harness on the Responses
+// API and share the base model's profile. GPT-6.3 Astra and its Healthcare configuration also accept
+// audio on the Responses API.
 const GPT_6_EFFORTS = [
     'low',
     'medium',
@@ -300,6 +301,7 @@ const LEGACY_NO_STRICT_TOOLS_TEXT_ONLY_CAPABILITIES =
 export const OPENAI_MODEL_CAPABILITIES = {
     'gpt-4o-2024-05-13': LEGACY_NO_STRICT_TOOLS_CAPABILITIES,
     'gpt-6.3-astra': GPT_6_3_ASTRA_CAPABILITIES,
+    'gpt-6.3-astra-healthcare': GPT_6_3_ASTRA_CAPABILITIES,
     'gpt-6.2-astra': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.2-astra-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.2-sol': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
@@ -307,10 +309,12 @@ export const OPENAI_MODEL_CAPABILITIES = {
     'gpt-6.1-sol': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.1-sol-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.1-terra': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
+    'gpt-6.1-terra-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6-astra': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6-astra-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6-sol': GPT_6_SOL_LUNA_CAPABILITIES,
     'gpt-6-luna': GPT_6_SOL_LUNA_CAPABILITIES,
+    'gpt-6-luna-healthcare': GPT_6_SOL_LUNA_CAPABILITIES,
     'gpt-5.6-sol': GPT_5_4_MAX_REASONING_CAPABILITIES,
     'gpt-5.6-terra': withNativeToolDiscovery(
         SAMPLING_RESTRICTED_STANDARD_CAPABILITIES

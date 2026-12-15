@@ -97,6 +97,7 @@ const imageGen = openai.imageModel('gpt-image-1');
   <Accordion title="GPT-6 Series" icon="star">
     <ul>
       <li><strong>gpt-6.3-astra</strong> - Flagship model for complex coding, visual design, and research</li>
+      <li><strong>gpt-6.3-astra-healthcare</strong> - GPT-6.3 Astra with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6.2-astra</strong> - Most capable model for the hardest projects, from coding and computer use to document work</li>
       <li><strong>gpt-6.2-astra-healthcare</strong> - GPT-6.2 Astra with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6.2-sol</strong> - Everyday model for coding and agent workflows at scale</li>
@@ -104,10 +105,12 @@ const imageGen = openai.imageModel('gpt-image-1');
       <li><strong>gpt-6.2-sol-healthcare</strong> - GPT-6.2 Sol with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6.1-sol-healthcare</strong> - GPT-6.1 Sol with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6.1-terra</strong> - Fast, efficient model for visual reasoning, computer use, and writing</li>
+      <li><strong>gpt-6.1-terra-healthcare</strong> - GPT-6.1 Terra with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6-astra</strong> - Flagship model for the hardest reasoning, coding, and computer-use work</li>
       <li><strong>gpt-6-astra-healthcare</strong> - GPT-6 Astra with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6-sol</strong> - Strong reasoning model for demanding coding and agentic workflows</li>
       <li><strong>gpt-6-luna</strong> - Efficient model for focused, high-volume tasks</li>
+      <li><strong>gpt-6-luna-healthcare</strong> - GPT-6 Luna with a harness tailored to clinical questions (Responses API only)</li>
     </ul>
   </Accordion>
 
@@ -431,10 +434,12 @@ if (model.capabilities.reasoning.mode !== 'unsupported') {
 const capabilities = getOpenAIModelCapabilities('gpt-5.2');
 ```
 
-`reasoning.mode` is `always-on` for `gpt-6.3-astra`, `gpt-6.2-astra`,
-`gpt-6.2-astra-healthcare`, `gpt-6.2-sol`, `gpt-6.2-sol-healthcare`,
-`gpt-6.1-sol`, `gpt-6.1-sol-healthcare`, `gpt-6.1-terra`, `gpt-6-astra`,
-`gpt-6-astra-healthcare`, `gpt-6-sol`, and `gpt-6-luna`.
+`reasoning.mode` is `always-on` for `gpt-6.3-astra`,
+`gpt-6.3-astra-healthcare`, `gpt-6.2-astra`, `gpt-6.2-astra-healthcare`,
+`gpt-6.2-sol`, `gpt-6.2-sol-healthcare`, `gpt-6.1-sol`,
+`gpt-6.1-sol-healthcare`, `gpt-6.1-terra`, `gpt-6.1-terra-healthcare`,
+`gpt-6-astra`, `gpt-6-astra-healthcare`, `gpt-6-sol`, `gpt-6-luna`, and
+`gpt-6-luna-healthcare`.
 Those models reason unless a Chat Completions request explicitly disables
 reasoning. Other OpenAI chat models are `optional` or `unsupported`.
 `supportedEfforts` lists the accepted effort levels, and `supportedToolChoices`
@@ -449,15 +454,15 @@ select `max_tokens` or `max_completion_tokens`; the Responses API is unaffected.
 
 `modalities.input` is `['text', 'image', 'file']` for the GPT-4, GPT-5, and
 GPT-6 families, `o1`, `o3`, `o3-pro`, and `o4-mini` (image sources: `base64` and
-`url`). `gpt-6.3-astra` also includes `audio` on the Responses model. It is
-`['text']` for `gpt-3.5-turbo`, `o1-mini`, and `o3-mini`. Model
+`url`). `gpt-6.3-astra` and `gpt-6.3-astra-healthcare` also include `audio`
+on the Responses model. It is `['text']` for `gpt-3.5-turbo`, `o1-mini`, and `o3-mini`. Model
 IDs outside the registry allow image and file input but do not advertise audio.
 `modalities.output` is `['text']` for all chat models.
 
 ### Audio input
 
 Audio input is available through Chat Completions for the audio models, and
-through the Responses API for `gpt-6.3-astra`.
+through the Responses API for `gpt-6.3-astra` and `gpt-6.3-astra-healthcare`.
 
 ```typescript
 import { readFile } from 'fs/promises';
@@ -493,12 +498,13 @@ native `mp3` format. Those models do not advertise audio on `openai.chatModel()`
 and the Responses API rejects their audio input with guidance to use Chat
 Completions.
 
-`gpt-6.3-astra` advertises `['text', 'image', 'file', 'audio']` on
+`gpt-6.3-astra` and `gpt-6.3-astra-healthcare` advertise
+`['text', 'image', 'file', 'audio']` on
 `openai.chatModel()`. Inline audio is sent as an `input_audio` data URL. The
 adapter accepts `audio/wav`, `audio/mp3`, `audio/mpeg`, `audio/mp4`,
 `audio/webm`, and `audio/ogg`. `audio/mp3` is sent as `audio/mpeg`. Raw PCM is
 rejected because the audio part does not include a sample rate. Chat Completions
-for this model does not advertise audio.
+for `gpt-6.3-astra` does not advertise audio.
 
 ```typescript
 import { readFile } from 'fs/promises';
@@ -534,7 +540,7 @@ Reasoning support depends on the selected model family:
 | Models                                                                                                           | Supported effort levels            |
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` | `low`, `medium`, `high`, `max` |
-| `gpt-6.2-astra-healthcare`, `gpt-6.2-sol-healthcare`, `gpt-6.1-sol-healthcare`, `gpt-6-astra-healthcare`         | `low`, `medium`, `high`, `max`     |
+| `gpt-6.3-astra-healthcare`, `gpt-6.2-astra-healthcare`, `gpt-6.2-sol-healthcare`, `gpt-6.1-sol-healthcare`, `gpt-6.1-terra-healthcare`, `gpt-6-astra-healthcare`, `gpt-6-luna-healthcare` | `low`, `medium`, `high`, `max` |
 | `gpt-5.6-sol`                                                                                                    | `low`, `medium`, `high`, `max`     |
 | `gpt-5.6-terra`                                                                                                  | `low`, `medium`, `high`            |
 | `gpt-5.6-luna`                                                                                                   | `minimal`, `low`, `medium`, `high` |
@@ -566,10 +572,11 @@ Reasoning support depends on the selected model family:
     GPT-6.3 Astra, GPT-6 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol, and
     GPT-6.1 Terra do not support tool calling on Chat Completions. Use
     `chatModel()` (the Responses API).
-    The Healthcare configurations `gpt-6.2-astra-healthcare`,
-    `gpt-6.2-sol-healthcare`, `gpt-6.1-sol-healthcare`, and
-    `gpt-6-astra-healthcare` are available only on the Responses API and share
-    the capabilities of their base model.
+    The Healthcare configurations `gpt-6.3-astra-healthcare`,
+    `gpt-6.2-astra-healthcare`, `gpt-6.2-sol-healthcare`,
+    `gpt-6.1-sol-healthcare`, `gpt-6.1-terra-healthcare`,
+    `gpt-6-astra-healthcare`, and `gpt-6-luna-healthcare` are available only
+    on the Responses API and share the capabilities of their base model.
     GPT-6 Sol and Luna support Chat Completions function calling. The adapter
     forwards tools and `reasoning` as you set them, the same as GPT-5.6. OpenAI
     accepts function tools on these models only when the effective reasoning
