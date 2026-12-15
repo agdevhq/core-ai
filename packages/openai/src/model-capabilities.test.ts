@@ -43,6 +43,7 @@ describe('getOpenAIModelCapabilities', () => {
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
+        'gpt-6.1-terra-healthcare',
         'gpt-6-astra',
         'gpt-6-astra-healthcare',
     ])(
@@ -275,6 +276,9 @@ describe('getOpenAIModelCapabilities', () => {
         expect(
             getOpenAIModelCapabilities('gpt-6-astra-healthcare-20261124')
         ).toEqual(getOpenAIModelCapabilities('gpt-6-astra-healthcare'));
+        expect(
+            getOpenAIModelCapabilities('gpt-6.1-terra-healthcare-20261211')
+        ).toEqual(getOpenAIModelCapabilities('gpt-6.1-terra-healthcare'));
     });
 
     it('should apply defaults for unknown models', () => {
@@ -436,6 +440,7 @@ describe('toOpenAIReasoningEffort', () => {
             'max'
         );
         expect(toEffortForModel('max', 'gpt-6.1-terra')).toBe('max');
+        expect(toEffortForModel('max', 'gpt-6.1-terra-healthcare')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.3-astra')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra')).toBe('max');
         expect(toEffortForModel('max', 'gpt-6.2-astra-healthcare')).toBe('max');
