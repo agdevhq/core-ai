@@ -659,6 +659,9 @@ describe('reasoning support', () => {
     );
 
     it.each([
+        ['gemini-helium', 'minimal', 'MINIMAL'],
+        ['gemini-helium', 'high', 'HIGH'],
+        ['gemini-helium', 'max', 'XHIGH'],
         ['gemini-4-hydrogen', 'minimal', 'LOW'],
         ['gemini-4-hydrogen', 'high', 'HIGH'],
         ['gemini-4-hydrogen', 'max', 'XHIGH'],
@@ -686,6 +689,8 @@ describe('reasoning support', () => {
     );
 
     it.each([
+        ['temperature', 'gemini-helium', 0.2],
+        ['topP', 'gemini-helium', 0.5],
         ['temperature', 'gemini-4-hydrogen', 0.2],
         ['topP', 'gemini-4-hydrogen', 0.5],
         ['temperature', 'gemini-4-neon', 0.2],
@@ -720,6 +725,9 @@ describe('reasoning support', () => {
     });
 
     it.each([
+        ['topK', 'gemini-helium', 24],
+        ['frequencyPenalty', 'gemini-helium', 0.5],
+        ['presencePenalty', 'gemini-helium', 0.3],
         ['topK', 'gemini-4-carbon', 24],
         ['frequencyPenalty', 'gemini-4-carbon', 0.5],
         ['presencePenalty', 'gemini-4-carbon', 0.3],
