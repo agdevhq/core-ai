@@ -33,7 +33,7 @@ const ADJUSTABLE_REASONING = {
     supportedToolChoices: ['auto', 'none', 'required', 'tool'],
 } as const;
 
-const GLM_REASONING = {
+const LOW_HIGH_MAX_REASONING = {
     mode: 'optional',
     supportedEfforts: ['low', 'high', 'max'],
     restrictsSamplingParams: false,
@@ -80,11 +80,20 @@ describe('getMistralModelCapabilities', () => {
         );
     });
 
-    it.each(['zai-glm-5-3', 'zai-glm-5', 'zai-glm-latest', 'zai-glm-5-2'])(
-        'should report GLM reasoning efforts for %s',
+    it.each([
+        'zai-glm-5-3',
+        'zai-glm-5',
+        'zai-glm-latest',
+        'zai-glm-5-2',
+        'mistral-5-flash',
+        'mistral-5-0-flash',
+        'mistral-5-nano',
+        'mistral-5-0-nano',
+    ])(
+        'should report low, high, and max reasoning efforts for %s',
         (modelId) => {
             expect(getMistralModelCapabilities(modelId).reasoning).toEqual(
-                GLM_REASONING
+                LOW_HIGH_MAX_REASONING
             );
         }
     );
@@ -130,6 +139,10 @@ describe('getMistralModelCapabilities', () => {
         'mistral-large-4-0',
         'mistral-medium-3-5',
         'mistral-small-2603',
+        'mistral-5-flash',
+        'mistral-5-0-flash',
+        'mistral-5-nano',
+        'mistral-5-0-nano',
     ])('should report multimodal input as supported for %s', (modelId) => {
         expect(getMistralModelCapabilities(modelId).modalities.input).toEqual([
             'text',

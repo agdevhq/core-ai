@@ -16,6 +16,7 @@ const MISTRAL_VERSION_SUFFIX_PATTERN = /-(?:latest|\d{4})$/;
 
 const DATED_MODEL_ID_PATTERN = /^(mistral-small|mistral-medium)-(\d{4})$/;
 const LARGE_4_MODEL_ID_PATTERN = /^mistral-large-4(?:-\d+)?$/;
+const MISTRAL_5_MODEL_ID_PATTERN = /^mistral-5(?:-0)?-(?:flash|nano)$/;
 
 /**
  * Aliases that currently resolve to an adjustable-reasoning generation.
@@ -48,8 +49,11 @@ const ADJUSTABLE_REASONING = {
     supportedToolChoices: TOOL_CHOICES,
 } as const satisfies ModelCapabilities['reasoning'];
 
-/** GLM 5, hosted on the Mistral API, accepts `low`, `high`, and `max`. */
-const GLM_REASONING = {
+/**
+ * GLM 5, hosted on the Mistral API, and Mistral 5 accept `low`, `high`, and
+ * `max`.
+ */
+const LOW_HIGH_MAX_REASONING = {
     mode: 'optional',
     supportedEfforts: ['low', 'high', 'max'],
     restrictsSamplingParams: false,
@@ -83,7 +87,11 @@ const ADJUSTABLE_VISION_CAPABILITIES = createCapabilities(
 );
 const GLM_CAPABILITIES = createCapabilities(
     TEXT_ONLY_MODALITIES,
-    GLM_REASONING
+    LOW_HIGH_MAX_REASONING
+);
+const MISTRAL_5_CAPABILITIES = createCapabilities(
+    MULTIMODAL_INPUT_MODALITIES,
+    LOW_HIGH_MAX_REASONING
 );
 
 /**
@@ -151,6 +159,10 @@ export function getMistralModelCapabilities(
 ): MistralModelCapabilities {
     if (isZaiGlmModel(modelId)) {
         return GLM_CAPABILITIES;
+    }
+
+    if (MISTRAL_5_MODEL_ID_PATTERN.test(modelId)) {
+        return MISTRAL_5_CAPABILITIES;
     }
 
     if (supportsAdjustableReasoning(modelId)) {

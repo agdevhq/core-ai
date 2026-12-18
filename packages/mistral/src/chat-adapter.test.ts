@@ -635,6 +635,10 @@ describe('reasoning support', () => {
         ['zai-glm-latest', 'medium', 'low'],
         ['zai-glm-5', 'high', 'high'],
         ['zai-glm-5-2', 'max', 'max'],
+        ['mistral-5-flash', 'minimal', 'low'],
+        ['mistral-5-0-flash', 'high', 'high'],
+        ['mistral-5-nano', 'medium', 'low'],
+        ['mistral-5-0-nano', 'max', 'max'],
     ] as const)(
         'should map reasoning effort for %s (%s -> %s)',
         (modelId, effort, reasoningEffort) => {

@@ -48,12 +48,21 @@ const mistral = createMistral({
 ### Chat models
 
 <AccordionGroup>
-  <Accordion title="Large models" icon="star">
-    - **mistral-large-4** and **mistral-large-4-0** — Mistral Large 4 (public
-      preview). Multimodal, 1M context, adjustable reasoning
-    - **mistral-large-latest** — latest general-availability Large model
-      (Large 3, `mistral-large-2512`)
+  <Accordion title="Mistral 5 models" icon="rocket">
+    - **mistral-5-flash** and **mistral-5-0-flash** — Mistral 5 Flash (public
+      preview). Multimodal, 1M context, adjustable reasoning (`low`, `high`,
+      `max`)
+    - **mistral-5-nano** and **mistral-5-0-nano** — Mistral 5 Nano (public
+      preview). Multimodal, 1M context, adjustable reasoning (`low`, `high`,
+      `max`)
   </Accordion>
+
+<Accordion title="Large models" icon="star">
+    - **mistral-large-4** and **mistral-large-4-0** — Mistral Large 4 (public
+    preview). Multimodal, 1M context, adjustable reasoning -
+    **mistral-large-latest** — latest general-availability Large model (Large 3,
+    `mistral-large-2512`)
+</Accordion>
 
 <Accordion title="Medium models" icon="bolt">
     - **mistral-medium-3-5**, **mistral-medium-3**, and
@@ -80,15 +89,15 @@ const mistral = createMistral({
 
 ## Provider support
 
-| Feature          | Support                                                 |
-| ---------------- | ------------------------------------------------------- |
-| Chat Completion  | Yes                                                     |
-| Streaming        | Yes                                                     |
-| Function Calling | Yes                                                     |
-| Vision           | Yes                                                     |
-| Reasoning        | Adjustable on Small 4, Medium 3.5, Large 4, and GLM 5.3 |
-| Embeddings       | Yes                                                     |
-| Image Generation | No                                                      |
+| Feature          | Support                                                            |
+| ---------------- | ------------------------------------------------------------------ |
+| Chat Completion  | Yes                                                                |
+| Streaming        | Yes                                                                |
+| Function Calling | Yes                                                                |
+| Vision           | Yes                                                                |
+| Reasoning        | Adjustable on Mistral 5, Small 4, Medium 3.5, Large 4, and GLM 5.3 |
+| Embeddings       | Yes                                                                |
+| Image Generation | No                                                                 |
 
 ## Model capabilities
 
@@ -101,6 +110,7 @@ const mistral = createMistral({
 | Medium 3.5 | `mistral-medium-latest`, `mistral-medium-3`, `mistral-medium-3-5`, and `mistral-medium-YYMM` from `2604` | `minimal`, `high`    | same mapping as Small 4                                               |
 | Large 4    | `mistral-large-4`, `mistral-large-4-0`                                                                   | `minimal`, `high`    | same mapping as Small 4                                               |
 | GLM 5.3    | `zai-glm-5-3`, `zai-glm-5`, `zai-glm-latest`, `zai-glm-5-2`                                              | `low`, `high`, `max` | `minimal` and `medium` → `low`; `low`, `high`, and `max` pass through |
+| Mistral 5  | `mistral-5-flash`, `mistral-5-0-flash`, `mistral-5-nano`, `mistral-5-0-nano`                             | `low`, `high`, `max` | same mapping as GLM 5.3                                               |
 
 Every other model id reports `reasoning.mode: 'unsupported'`. `reasoning.effort`
 is ignored, and `reasoning_effort` is not sent. Thinking chunks in a response
@@ -117,7 +127,7 @@ const capabilities = model.capabilities;
 const otherCapabilities = getMistralModelCapabilities('mistral-large-4');
 ```
 
-`modalities.input` is resolved per model. Vision families such as `mistral-large`,
+`modalities.input` is resolved per model. Vision families such as `mistral-5-*`, `mistral-large`,
 `mistral-medium`, `mistral-small`, `magistral-*`, `ministral-*`, and `pixtral-*`
 advertise `['text', 'image', 'file']` (image sources: `base64` and `url`);
 text-only families such as `codestral`, `devstral-*`, `open-mistral-*`,
