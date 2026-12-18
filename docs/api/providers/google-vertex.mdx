@@ -138,6 +138,9 @@ not at single regions such as `us-central1` or `europe-west1`. The Google GenAI
 SDK sends `us` and `eu` requests to `https://aiplatform.us.rep.googleapis.com/`
 and `https://aiplatform.eu.rep.googleapis.com/`.
 
+`gemini-helium` uses the same model id and capabilities as Google GenAI. Vertex
+serves it at `global` and `us`.
+
 ```typescript
 const us = createGoogleVertex({
     projectId: process.env.GOOGLE_VERTEX_PROJECT,

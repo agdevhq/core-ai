@@ -55,7 +55,8 @@ const google = createGoogleGenAI({
 ### Chat models
 
 <AccordionGroup>
-  <Accordion title="Gemini 4 (thinking level)" icon="star">
+  <Accordion title="Gemini Helium and Gemini 4 (thinking level)" icon="star">
+    - **gemini-helium** - Fast model for high-volume workloads, parallel subagents, and everyday tasks
     - **gemini-4-neon** - Frontier model for complex software engineering, knowledge work, and science
     - **gemini-4-carbon** - Most capable reasoning model for coding, science, and long-running agents
     - **gemini-4-hydrogen** - Fast, efficient model for everyday coding and agentic workflows
@@ -88,6 +89,7 @@ const google = createGoogleGenAI({
 
 ### Image models
 
+- **gemini-nano-banana-3** - Gemini native image generation and editing
 - **gemini-nano-banana-2.1** - Gemini native image generation
 - **gemini-3.1-flash-image** - Gemini native image generation
 - **gemini-3.1-flash-lite-image** - Low-latency Gemini native image generation
@@ -257,7 +259,7 @@ const capabilities = getGoogleModelCapabilities('gemini-2.5-flash');
 ```
 
 Gemini 2.5 and Gemini 3 models accept `temperature`, `topP`, and `topK` while
-reasoning is enabled. `gemini-4-carbon`, `gemini-4-argon`,
+reasoning is enabled. `gemini-helium`, `gemini-4-carbon`, `gemini-4-argon`,
 `gemini-4-hydrogen`, and `gemini-4-neon` report
 `reasoning.restrictsSamplingParams` as `true`.
 Passing `temperature`, `topP`,
@@ -300,26 +302,28 @@ Gemini has no strict tool mode: every model reports
 Gemini models use either thinking levels or token budgets. Models whose
 `reasoning.mode` is `always-on` cannot disable thinking.
 
-### Thinking level (Gemini 3 and 4)
+### Thinking level (Gemini 3, Gemini 4, and Helium)
 
-Gemini 3 and Gemini 4 models steer thinking with named levels, and each model
-accepts its own subset. `capabilities.reasoning.supportedEfforts` lists the
-efforts a model has a level for:
+Gemini 3, Gemini 4, and Gemini Helium steer thinking with named levels, and
+each model accepts its own subset. `capabilities.reasoning.supportedEfforts`
+lists the efforts a model has a level for:
 
-| Models                                                                                                             | Supported efforts                  |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview` | `minimal`, `low`, `medium`, `high` |
-| `gemini-4-carbon`, `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.1-pro-preview`              | `low`, `medium`, `high`            |
-| `gemini-4-hydrogen`, `gemini-4-neon`                                                                               | `low`, `medium`, `high`, `max`     |
+| Models                                                                                                             | Supported efforts                         |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `gemini-helium`                                                                                                    | `minimal`, `low`, `medium`, `high`, `max` |
+| `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview` | `minimal`, `low`, `medium`, `high`        |
+| `gemini-4-carbon`, `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.1-pro-preview`              | `low`, `medium`, `high`                   |
+| `gemini-4-hydrogen`, `gemini-4-neon`                                                                               | `low`, `medium`, `high`, `max`            |
 
 A supported effort is sent as the level of the same name, except `max`, which
 is sent as `xhigh`. Any other effort is clamped to the nearest supported one
 first, so `max` resolves to `high` on models without an `xhigh` level, and
 `minimal` resolves to `low` on models that have no `minimal` level.
 `gemini-4-carbon` and `gemini-4-argon` default to `medium`, and
-`gemini-4-hydrogen` and `gemini-4-neon` to `high`, when you omit `reasoning`.
+`gemini-helium`, `gemini-4-hydrogen`, and `gemini-4-neon` to `high`, when you
+omit `reasoning`.
 
-<Note>Gemini 3 and Gemini 4 models cannot disable thinking completely.</Note>
+<Note>Gemini 3, Gemini 4, and Gemini Helium cannot disable thinking completely.</Note>
 
 ### Thinking budget (Gemini 2.5)
 
@@ -340,10 +344,10 @@ stay distinct. The lower efforts are the same on every model.
 
 Gemini counts thought tokens against `maxOutputTokens`. When you omit
 `maxTokens`, the adapter leaves `maxOutputTokens` unset and Gemini uses the
-model's output limit (65,536 for Gemini 2.5, Gemini 3, `gemini-4-carbon`, and
-`gemini-4-argon`, reported as `capabilities.output.maxTokens`). `generate` and
-`stream` send a synchronous request, so a `maxTokens` above 65,536 on
-`gemini-4-carbon` or `gemini-4-argon` is rejected by the API.
+model's output limit (65,536 for Gemini 2.5, Gemini 3, `gemini-helium`,
+`gemini-4-carbon`, and `gemini-4-argon`, reported as `capabilities.output.maxTokens`).
+`generate` and `stream` send a synchronous request, so a `maxTokens` above
+65,536 on `gemini-4-carbon` or `gemini-4-argon` is rejected by the API.
 
 On Gemini 2.5, a `maxTokens` at or below the thinking budget throws a
 `ValidationError` instead of ending with an empty answer. The budget is never
@@ -429,9 +433,9 @@ const result = await generate({
 });
 ```
 
-`gemini-4-carbon` and `gemini-4-argon` reject `topK`, `frequencyPenalty`, and
-`presencePenalty`, along with `temperature` and `topP`. `stopSequences` and
-`seed` still apply.
+`gemini-helium`, `gemini-4-carbon`, `gemini-4-argon`, `gemini-4-hydrogen`, and
+`gemini-4-neon` reject `topK`, `frequencyPenalty`, and `presencePenalty`, along
+with `temperature` and `topP`. `stopSequences` and `seed` still apply.
 
 ### Embed options
 

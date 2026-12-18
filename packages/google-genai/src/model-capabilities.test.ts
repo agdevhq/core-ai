@@ -16,6 +16,7 @@ describe('normalizeModelId', () => {
 
 describe('getGoogleModelCapabilities', () => {
     it.each([
+        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
@@ -49,6 +50,7 @@ describe('getGoogleModelCapabilities', () => {
         ['gemini-3.5-flash', ['minimal', 'low', 'medium', 'high']],
         ['gemini-3.5-flash-lite', ['minimal', 'low', 'medium', 'high']],
         ['gemini-3.1-flash-lite', ['minimal', 'low', 'medium', 'high']],
+        ['gemini-helium', ['minimal', 'low', 'medium', 'high', 'max']],
         ['gemini-4-carbon', ['low', 'medium', 'high']],
         ['gemini-4-hydrogen', ['low', 'medium', 'high', 'max']],
         ['gemini-4-neon', ['low', 'medium', 'high', 'max']],
@@ -104,6 +106,7 @@ describe('getGoogleModelCapabilities', () => {
 
     it.each([
         'gemini-3.5-flash',
+        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-argon',
         'gemini-4-hydrogen',
@@ -116,6 +119,7 @@ describe('getGoogleModelCapabilities', () => {
     });
 
     it.each([
+        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-argon',
         'gemini-4-hydrogen',
@@ -129,6 +133,7 @@ describe('getGoogleModelCapabilities', () => {
     });
 
     it.each([
+        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
@@ -150,6 +155,7 @@ describe('getGoogleModelCapabilities', () => {
     });
 
     it.each([
+        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
@@ -185,6 +191,11 @@ describe('reasoning mapping', () => {
         ['gemini-3.5-flash', 'medium', 'MEDIUM'],
         ['gemini-3.5-flash', 'high', 'HIGH'],
         ['gemini-3.5-flash', 'max', 'HIGH'],
+        ['gemini-helium', 'minimal', 'MINIMAL'],
+        ['gemini-helium', 'low', 'LOW'],
+        ['gemini-helium', 'medium', 'MEDIUM'],
+        ['gemini-helium', 'high', 'HIGH'],
+        ['gemini-helium', 'max', 'XHIGH'],
         ['gemini-4-carbon', 'minimal', 'LOW'],
         ['gemini-4-carbon', 'low', 'LOW'],
         ['gemini-4-carbon', 'medium', 'MEDIUM'],
@@ -251,6 +262,7 @@ describe('reasoning mapping', () => {
 
 describe('output ceilings', () => {
     it.each([
+        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
