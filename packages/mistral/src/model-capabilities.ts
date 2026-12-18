@@ -49,15 +49,21 @@ const ADJUSTABLE_REASONING = {
     supportedToolChoices: TOOL_CHOICES,
 } as const satisfies ModelCapabilities['reasoning'];
 
-/**
- * GLM 5, hosted on the Mistral API, and Mistral 5 accept `low`, `high`, and
- * `max`.
- */
-const LOW_HIGH_MAX_REASONING = {
+/** GLM 5, hosted on the Mistral API, accepts `low`, `high`, and `max`. */
+const GLM_REASONING = {
     mode: 'optional',
     supportedEfforts: ['low', 'high', 'max'],
     restrictsSamplingParams: false,
     supportedToolChoices: TOOL_CHOICES,
+} as const satisfies ModelCapabilities['reasoning'];
+
+/**
+ * Mistral 5 accepts `low`, `high`, and `max`, rejects `none`, and thinks when
+ * `reasoning_effort` is omitted.
+ */
+const MISTRAL_5_REASONING = {
+    ...GLM_REASONING,
+    mode: 'always-on',
 } as const satisfies ModelCapabilities['reasoning'];
 
 function createCapabilities(
@@ -87,11 +93,11 @@ const ADJUSTABLE_VISION_CAPABILITIES = createCapabilities(
 );
 const GLM_CAPABILITIES = createCapabilities(
     TEXT_ONLY_MODALITIES,
-    LOW_HIGH_MAX_REASONING
+    GLM_REASONING
 );
 const MISTRAL_5_CAPABILITIES = createCapabilities(
     MULTIMODAL_INPUT_MODALITIES,
-    LOW_HIGH_MAX_REASONING
+    MISTRAL_5_REASONING
 );
 
 /**

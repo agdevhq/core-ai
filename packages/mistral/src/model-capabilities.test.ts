@@ -33,7 +33,7 @@ const ADJUSTABLE_REASONING = {
     supportedToolChoices: ['auto', 'none', 'required', 'tool'],
 } as const;
 
-const LOW_HIGH_MAX_REASONING = {
+const GLM_REASONING = {
     mode: 'optional',
     supportedEfforts: ['low', 'high', 'max'],
     restrictsSamplingParams: false,
@@ -80,23 +80,26 @@ describe('getMistralModelCapabilities', () => {
         );
     });
 
+    it.each(['zai-glm-5-3', 'zai-glm-5', 'zai-glm-latest', 'zai-glm-5-2'])(
+        'should report GLM reasoning efforts for %s',
+        (modelId) => {
+            expect(getMistralModelCapabilities(modelId).reasoning).toEqual(
+                GLM_REASONING
+            );
+        }
+    );
+
     it.each([
-        'zai-glm-5-3',
-        'zai-glm-5',
-        'zai-glm-latest',
-        'zai-glm-5-2',
         'mistral-5-flash',
         'mistral-5-0-flash',
         'mistral-5-nano',
         'mistral-5-0-nano',
-    ])(
-        'should report low, high, and max reasoning efforts for %s',
-        (modelId) => {
-            expect(getMistralModelCapabilities(modelId).reasoning).toEqual(
-                LOW_HIGH_MAX_REASONING
-            );
-        }
-    );
+    ])('should report always-on reasoning for %s', (modelId) => {
+        expect(getMistralModelCapabilities(modelId).reasoning).toEqual({
+            ...GLM_REASONING,
+            mode: 'always-on',
+        });
+    });
 
     it.each([
         'mistral-large-latest',

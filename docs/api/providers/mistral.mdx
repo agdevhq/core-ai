@@ -50,10 +50,10 @@ const mistral = createMistral({
 <AccordionGroup>
   <Accordion title="Mistral 5 models" icon="rocket">
     - **mistral-5-flash** and **mistral-5-0-flash** — Mistral 5 Flash (public
-      preview). Multimodal, 1M context, adjustable reasoning (`low`, `high`,
+      preview). Multimodal, 1M context, always-on reasoning (`low`, `high`,
       `max`)
     - **mistral-5-nano** and **mistral-5-0-nano** — Mistral 5 Nano (public
-      preview). Multimodal, 1M context, adjustable reasoning (`low`, `high`,
+      preview). Multimodal, 1M context, always-on reasoning (`low`, `high`,
       `max`)
   </Accordion>
 
@@ -95,14 +95,16 @@ const mistral = createMistral({
 | Streaming        | Yes                                                                |
 | Function Calling | Yes                                                                |
 | Vision           | Yes                                                                |
-| Reasoning        | Adjustable on Mistral 5, Small 4, Medium 3.5, Large 4, and GLM 5.3 |
+| Reasoning        | Adjustable on Small 4, Medium 3.5, Large 4, and GLM 5.3; always on for Mistral 5 |
 | Embeddings       | Yes                                                                |
 | Image Generation | No                                                                 |
 
 ## Model capabilities
 
 `reasoning.mode` is `optional` when the model accepts `reasoning_effort`, and
-`unsupported` otherwise. Omitting `reasoning` does not send the parameter.
+`unsupported` otherwise. Mistral 5 reports `always-on`: it rejects `none` and
+thinks when the parameter is omitted. Omitting `reasoning` does not send the
+parameter.
 
 | Models     | IDs                                                                                                      | `supportedEfforts`   | Sent as                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------- |
