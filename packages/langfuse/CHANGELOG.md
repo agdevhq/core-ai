@@ -1,5 +1,11 @@
 # @core-ai/langfuse
 
+## 0.39.9
+
+### Patch Changes
+
+- @core-ai/core-ai@0.39.9
+
 ## 0.39.8
 
 ### Patch Changes
