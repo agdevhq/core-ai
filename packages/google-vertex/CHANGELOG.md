@@ -1,5 +1,13 @@
 # @core-ai/google-vertex
 
+## 0.39.9
+
+### Patch Changes
+
+- Updated dependencies [4eb435b]
+    - @core-ai/google-genai@0.39.9
+    - @core-ai/core-ai@0.39.9
+
 ## 0.39.8
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @core-ai/google-genai
 
+## 0.39.9
+
+### Patch Changes
+
+- 4eb435b: Add model capability support for `gemini-helium`. Thinking is always on and uses levels `minimal`, `low`, `medium`, `high`, and `xhigh`; the `max` effort maps to `xhigh`, so every effort has its own level. `temperature`, `topP`, `topK`, `frequencyPenalty`, and `presencePenalty` throw `ValidationError`, as on `gemini-4-hydrogen`. Function calling and structured outputs are supported. The synchronous output ceiling is 65,536 tokens.
+    - @core-ai/core-ai@0.39.9
+
 ## 0.39.8
 
 ### Patch Changes
