@@ -55,7 +55,8 @@ const google = createGoogleGenAI({
 ### Chat models
 
 <AccordionGroup>
-  <Accordion title="Gemini 4 (thinking level)" icon="star">
+  <Accordion title="Gemini Helium and Gemini 4 (thinking level)" icon="star">
+    - **gemini-helium** - Fast, efficient model for high-volume workloads, parallel subagents, and complex everyday tasks
     - **gemini-4-neon** - Frontier model for complex software engineering, knowledge work, and science
     - **gemini-4-carbon** - Most capable reasoning model for coding, science, and long-running agents
     - **gemini-4-hydrogen** - Fast, efficient model for everyday coding and agentic workflows
@@ -258,7 +259,7 @@ const capabilities = getGoogleModelCapabilities('gemini-2.5-flash');
 
 Gemini 2.5 and Gemini 3 models accept `temperature`, `topP`, and `topK` while
 reasoning is enabled. `gemini-4-carbon`, `gemini-4-argon`,
-`gemini-4-hydrogen`, and `gemini-4-neon` report
+`gemini-4-hydrogen`, `gemini-4-neon`, and `gemini-helium` report
 `reasoning.restrictsSamplingParams` as `true`.
 Passing `temperature`, `topP`,
 or the `topK`, `frequencyPenalty`, or `presencePenalty` provider options throws
@@ -302,24 +303,26 @@ Gemini models use either thinking levels or token budgets. Models whose
 
 ### Thinking level (Gemini 3 and 4)
 
-Gemini 3 and Gemini 4 models steer thinking with named levels, and each model
-accepts its own subset. `capabilities.reasoning.supportedEfforts` lists the
+Gemini 3, Gemini 4, and Gemini Helium models steer thinking with named levels,
+and each model accepts its own subset. `capabilities.reasoning.supportedEfforts` lists the
 efforts a model has a level for:
 
-| Models                                                                                                             | Supported efforts                  |
-| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview` | `minimal`, `low`, `medium`, `high` |
-| `gemini-4-carbon`, `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.1-pro-preview`              | `low`, `medium`, `high`            |
-| `gemini-4-hydrogen`, `gemini-4-neon`                                                                               | `low`, `medium`, `high`, `max`     |
+| Models                                                                                                             | Supported efforts                         |
+| ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview` | `minimal`, `low`, `medium`, `high`        |
+| `gemini-4-carbon`, `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.1-pro-preview`              | `low`, `medium`, `high`                   |
+| `gemini-4-hydrogen`, `gemini-4-neon`                                                                               | `low`, `medium`, `high`, `max`            |
+| `gemini-helium`                                                                                                    | `minimal`, `low`, `medium`, `high`, `max` |
 
 A supported effort is sent as the level of the same name, except `max`, which
 is sent as `xhigh`. Any other effort is clamped to the nearest supported one
 first, so `max` resolves to `high` on models without an `xhigh` level, and
 `minimal` resolves to `low` on models that have no `minimal` level.
 `gemini-4-carbon` and `gemini-4-argon` default to `medium`, and
-`gemini-4-hydrogen` and `gemini-4-neon` to `high`, when you omit `reasoning`.
+`gemini-4-hydrogen`, `gemini-4-neon`, and `gemini-helium` to `high`, when you
+omit `reasoning`.
 
-<Note>Gemini 3 and Gemini 4 models cannot disable thinking completely.</Note>
+<Note>Gemini 3, Gemini 4, and Gemini Helium models cannot disable thinking completely.</Note>
 
 ### Thinking budget (Gemini 2.5)
 

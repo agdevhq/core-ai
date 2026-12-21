@@ -147,6 +147,9 @@ const us = createGoogleVertex({
 const model = us.chatModel('gemini-4-argon');
 ```
 
+`gemini-helium` uses the same model id and capabilities as Google GenAI.
+Vertex serves it at `global` and `us`, not at `eu`.
+
 `gemini-4-neon-cyber-permissive` (Gemini 4 Neon for cyber) is a Vertex-only
 variant of `gemini-4-neon` for defensive cybersecurity work. Google serves it
 only to projects on its allowlist, at `global`, `us`, and `eu`. It has the same

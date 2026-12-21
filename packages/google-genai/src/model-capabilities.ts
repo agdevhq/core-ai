@@ -159,8 +159,19 @@ const GEMINI_4_XHIGH_CAPABILITIES = createThinkingLevelCapabilities(
     XHIGH_LEVEL_EFFORTS,
     { restrictsSamplingParams: true }
 );
+// Gemini Helium. Levels are `minimal`, `low`, `medium`, `high`, and `xhigh`,
+// so every effort has its own level. As on Gemini 4 Hydrogen, `temperature`
+// and `topP` are ignored. The adapter also rejects `topK` and penalties,
+// matching Hydrogen.
+// https://ai.google.dev/gemini-api/docs/models/gemini-helium
+// https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/helium
+const GEMINI_HELIUM_CAPABILITIES = createThinkingLevelCapabilities(
+    ALL_EFFORTS,
+    { restrictsSamplingParams: true }
+);
 
 const MODEL_CAPABILITIES: Record<string, GoogleModelCapabilities> = {
+    'gemini-helium': GEMINI_HELIUM_CAPABILITIES,
     'gemini-4-carbon': GEMINI_4_ARGON_CAPABILITIES,
     'gemini-4-hydrogen': GEMINI_4_XHIGH_CAPABILITIES,
     'gemini-4-neon': GEMINI_4_XHIGH_CAPABILITIES,
