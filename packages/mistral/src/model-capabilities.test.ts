@@ -90,6 +90,18 @@ describe('getMistralModelCapabilities', () => {
     );
 
     it.each([
+        'mistral-5-flash',
+        'mistral-5-0-flash',
+        'mistral-5-nano',
+        'mistral-5-0-nano',
+    ])('should report always-on reasoning for %s', (modelId) => {
+        expect(getMistralModelCapabilities(modelId).reasoning).toEqual({
+            ...GLM_REASONING,
+            mode: 'always-on',
+        });
+    });
+
+    it.each([
         'mistral-large-latest',
         'mistral-medium-latest',
         'mistral-small-latest',
@@ -130,6 +142,10 @@ describe('getMistralModelCapabilities', () => {
         'mistral-large-4-0',
         'mistral-medium-3-5',
         'mistral-small-2603',
+        'mistral-5-flash',
+        'mistral-5-0-flash',
+        'mistral-5-nano',
+        'mistral-5-0-nano',
     ])('should report multimodal input as supported for %s', (modelId) => {
         expect(getMistralModelCapabilities(modelId).modalities.input).toEqual([
             'text',

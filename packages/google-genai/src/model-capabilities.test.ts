@@ -16,11 +16,11 @@ describe('normalizeModelId', () => {
 
 describe('getGoogleModelCapabilities', () => {
     it.each([
-        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
         'gemini-4-neon-cyber-permissive',
+        'gemini-helium',
         'gemini-4-argon',
         'gemini-3.1-pro-preview',
         'gemini-2.5-flash',
@@ -50,11 +50,11 @@ describe('getGoogleModelCapabilities', () => {
         ['gemini-3.5-flash', ['minimal', 'low', 'medium', 'high']],
         ['gemini-3.5-flash-lite', ['minimal', 'low', 'medium', 'high']],
         ['gemini-3.1-flash-lite', ['minimal', 'low', 'medium', 'high']],
-        ['gemini-helium', ['minimal', 'low', 'medium', 'high', 'max']],
         ['gemini-4-carbon', ['low', 'medium', 'high']],
         ['gemini-4-hydrogen', ['low', 'medium', 'high', 'max']],
         ['gemini-4-neon', ['low', 'medium', 'high', 'max']],
         ['gemini-4-neon-cyber-permissive', ['low', 'medium', 'high', 'max']],
+        ['gemini-helium', ['minimal', 'low', 'medium', 'high', 'max']],
         ['gemini-4-argon', ['low', 'medium', 'high']],
         ['gemini-3.8-flash', ['low', 'medium', 'high']],
         ['gemini-3.7-flash', ['low', 'medium', 'high']],
@@ -106,12 +106,12 @@ describe('getGoogleModelCapabilities', () => {
 
     it.each([
         'gemini-3.5-flash',
-        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-argon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
         'gemini-4-neon-cyber-permissive',
+        'gemini-helium',
     ])('should resolve a dated %s id to the same capabilities', (modelId) => {
         expect(getGoogleModelCapabilities(`${modelId}-20261013`)).toEqual(
             getGoogleModelCapabilities(modelId)
@@ -119,12 +119,12 @@ describe('getGoogleModelCapabilities', () => {
     });
 
     it.each([
-        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-argon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
         'gemini-4-neon-cyber-permissive',
+        'gemini-helium',
     ])('should report that %s restricts sampling parameters', (modelId) => {
         const capabilities = getGoogleModelCapabilities(modelId);
         expect(capabilities.reasoning.restrictsSamplingParams).toBe(true);
@@ -133,11 +133,11 @@ describe('getGoogleModelCapabilities', () => {
     });
 
     it.each([
-        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
         'gemini-4-neon-cyber-permissive',
+        'gemini-helium',
         'gemini-4-argon',
         'gemini-3.5-flash',
         'gemini-2.5-pro',
@@ -155,11 +155,11 @@ describe('getGoogleModelCapabilities', () => {
     });
 
     it.each([
-        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
         'gemini-4-neon-cyber-permissive',
+        'gemini-helium',
         'gemini-4-argon',
         'gemini-3.1-pro-preview',
         'gemini-3.1-flash-lite',
@@ -191,11 +191,6 @@ describe('reasoning mapping', () => {
         ['gemini-3.5-flash', 'medium', 'MEDIUM'],
         ['gemini-3.5-flash', 'high', 'HIGH'],
         ['gemini-3.5-flash', 'max', 'HIGH'],
-        ['gemini-helium', 'minimal', 'MINIMAL'],
-        ['gemini-helium', 'low', 'LOW'],
-        ['gemini-helium', 'medium', 'MEDIUM'],
-        ['gemini-helium', 'high', 'HIGH'],
-        ['gemini-helium', 'max', 'XHIGH'],
         ['gemini-4-carbon', 'minimal', 'LOW'],
         ['gemini-4-carbon', 'low', 'LOW'],
         ['gemini-4-carbon', 'medium', 'MEDIUM'],
@@ -221,6 +216,11 @@ describe('reasoning mapping', () => {
         ['gemini-4-neon-cyber-permissive', 'medium', 'MEDIUM'],
         ['gemini-4-neon-cyber-permissive', 'high', 'HIGH'],
         ['gemini-4-neon-cyber-permissive', 'max', 'XHIGH'],
+        ['gemini-helium', 'minimal', 'MINIMAL'],
+        ['gemini-helium', 'low', 'LOW'],
+        ['gemini-helium', 'medium', 'MEDIUM'],
+        ['gemini-helium', 'high', 'HIGH'],
+        ['gemini-helium', 'max', 'XHIGH'],
         ['gemini-3.8-flash', 'minimal', 'LOW'],
         ['gemini-3.8-flash', 'medium', 'MEDIUM'],
         ['gemini-3.8-flash', 'max', 'HIGH'],
@@ -262,11 +262,11 @@ describe('reasoning mapping', () => {
 
 describe('output ceilings', () => {
     it.each([
-        'gemini-helium',
         'gemini-4-carbon',
         'gemini-4-hydrogen',
         'gemini-4-neon',
         'gemini-4-neon-cyber-permissive',
+        'gemini-helium',
         'gemini-4-argon',
         'gemini-3.8-flash',
         'gemini-3.5-flash-lite',
