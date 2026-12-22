@@ -1,5 +1,11 @@
 # @core-ai/opentelemetry
 
+## 0.39.10
+
+### Patch Changes
+
+- @core-ai/core-ai@0.39.10
+
 ## 0.39.9
 
 ### Patch Changes
