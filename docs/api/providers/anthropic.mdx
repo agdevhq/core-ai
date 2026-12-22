@@ -72,9 +72,11 @@ const anthropic = createAnthropic({
     Current Opus, Sonnet, and Haiku models use effort-based adaptive thinking.
 
     <ul>
-      <li><strong>claude-opus-5-5</strong> - Current Opus model for long-running agentic coding and knowledge work. Adaptive thinking is always on</li>
+      <li><strong>claude-opus-5-6</strong> - Current Opus model for long-running agentic coding and knowledge work. Adaptive thinking is always on</li>
+      <li><strong>claude-opus-5-5</strong> - Previous Opus model for long-running agentic coding and knowledge work. Adaptive thinking is always on</li>
       <li><strong>claude-opus-5</strong> - Opus model for complex agentic coding and enterprise work</li>
-      <li><strong>claude-sonnet-5-5</strong> - Current Sonnet model for focused coding and knowledge work. Adaptive thinking is on by default, and forced tool choice is rejected on every request</li>
+      <li><strong>claude-sonnet-5-6</strong> - Current Sonnet model for well-scoped coding, agent, and enterprise work. Adaptive thinking is always on</li>
+      <li><strong>claude-sonnet-5-5</strong> - Previous Sonnet model for focused coding and knowledge work. Adaptive thinking is on by default, and forced tool choice is rejected on every request</li>
       <li><strong>claude-sonnet-5</strong> - Most agentic Sonnet model with near-Opus performance at lower cost</li>
       <li><strong>claude-haiku-5-5</strong> - Fast model for high-volume, latency-sensitive work. Adaptive thinking accepts max effort, and the API default effort is medium</li>
       <li><strong>claude-opus-4-8</strong> - Opus model for complex reasoning and agentic coding</li>
@@ -143,7 +145,8 @@ For registered Claude models:
 
 - `supportedEfforts` lists the accepted effort levels. Models with adaptive
   thinking may also support `max`.
-- `mode` is `always-on` for `claude-opus-5-5`, `claude-fable-5-2`,
+- `mode` is `always-on` for `claude-opus-5-6`, `claude-sonnet-5-6`,
+  `claude-opus-5-5`, `claude-fable-5-2`,
   `claude-mythos-5-2`, `claude-fable-5-1`, and `claude-mythos-5-1`, because
   adaptive thinking cannot be disabled. For every
   other registered Claude model, `mode` is `optional` and reasoning is enabled
@@ -152,7 +155,8 @@ For registered Claude models:
   `topK` rules are described under
   [Reasoning restrictions](/api/providers/anthropic#reasoning-restrictions).
 - `supportedToolChoices` is `['auto', 'none']` while reasoning is enabled. On
-  `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-2`,
+  `claude-opus-5-6`, `claude-sonnet-5-6`, `claude-opus-5-5`,
+  `claude-sonnet-5-5`, `claude-fable-5-2`,
   `claude-mythos-5-2`, `claude-fable-5-1`, and `claude-mythos-5-1` that
   restriction applies to every request, including
   requests that omit `reasoning`.
@@ -161,7 +165,9 @@ For registered Claude models:
   `modalities.output` is `['text']`.
 - `tools.strictSchemas` reports whether the model supports strict tool schemas.
   Supported models report
-  `{ supported: true, maxStrictTools: 20, maxUnionParameters: 16 }`.
+  `{ supported: true, maxStrictTools: 20, maxUnionParameters: 16 }`, except
+  `claude-opus-5-6` and `claude-sonnet-5-6`, which report
+  `{ supported: true, maxStrictTools: 256 }`.
 - `tools.toolDiscovery` is `'native'` for Claude 4.5 and later models and
   `'emulated'` for older ones. See
   [Tool discovery](/api/providers/anthropic#tool-discovery).
@@ -172,11 +178,12 @@ For registered Claude models:
 ### Strict tool schemas
 
 Claude 4.5 and later models support per-tool `strict: true` and report
-`{ supported: true, maxStrictTools: 20, maxUnionParameters: 16 }`. Both limits
-count only tools that set `strict: true`; exceeding one throws
+`{ supported: true, maxStrictTools: 20, maxUnionParameters: 16 }`. Claude Opus
+5.6 and Claude Sonnet 5.6 accept up to 256 strict tools, have no union-type
+limit, and report `{ supported: true, maxStrictTools: 256 }`. The limits count
+only tools that set `strict: true`; exceeding one throws
 [`ToolSchemaStrictnessError`](/api/core/errors#toolschemastrictnesserror)
-locally. The Anthropic API enforces both limits, but Anthropic's documentation
-pages do not list them:
+locally. The Anthropic API enforces these limits on Claude 5.5 and earlier:
 
 - At most 20 strict tools ("The maximum number of strict tools supported is
   20").
@@ -407,14 +414,17 @@ const result = await generate({
 <Note>
     `claude-fable-5-2`, `claude-mythos-5-2`, `claude-fable-5-1`,
     `claude-mythos-5-1`, `claude-fable-5`, `claude-mythos-5`,
-    `claude-mythos-preview`, `claude-opus-5-5`, `claude-opus-5`,
+    `claude-mythos-preview`, `claude-opus-5-6`, `claude-opus-5-5`, `claude-opus-5`,
     `claude-opus-4-8`, `claude-opus-4-7`, `claude-opus-4-6`,
-    `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-sonnet-4-6`, and
-    `claude-haiku-5-5` support `'max'` effort directly. On `claude-opus-5-5`,
+    `claude-sonnet-5-6`, `claude-sonnet-5-5`, `claude-sonnet-5`,
+    `claude-sonnet-4-6`, and
+    `claude-haiku-5-5` support `'max'` effort directly. On `claude-opus-5-6`,
+    `claude-sonnet-5-6`, `claude-opus-5-5`,
     `claude-fable-5-2`, `claude-mythos-5-2`, `claude-fable-5-1`, and
     `claude-mythos-5-1`, thinking cannot be disabled. Omit `reasoning` to use
     the model's API default effort, or pass `reasoning.effort` to send adaptive
-    thinking at that level. `claude-opus-5-5` and `claude-haiku-5-5` default to
+    thinking at that level. `claude-opus-5-6`, `claude-sonnet-5-6`,
+    `claude-opus-5-5`, and `claude-haiku-5-5` default to
     `medium`. `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-mythos-5-2`,
     `claude-fable-5-1`, and `claude-mythos-5-1` default to `high`.
 </Note>
@@ -473,7 +483,7 @@ together. When you omit it, the request uses the first of:
 
 | Models                                                                                                                                                | Output ceiling |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Mythos Preview, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, Sonnet 5.5, Sonnet 5, Sonnet 4.6, Haiku 5.5 | 128,000        |
+| Fable 5.2, Mythos 5.2, Fable 5.1, Mythos 5.1, Fable 5, Mythos 5, Mythos Preview, Opus 5.6, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7, Opus 4.6, Sonnet 5.6, Sonnet 5.5, Sonnet 5, Sonnet 4.6, Haiku 5.5 | 128,000        |
 | Opus 4.5, Sonnet 4.5, Haiku 4.5, Sonnet 4, Sonnet 3.7                                                                                                 | 64,000         |
 | Opus 4.1, Opus 4                                                                                                                                      | 32,000         |
 
@@ -496,7 +506,8 @@ When reasoning is enabled, Anthropic enforces additional request constraints:
 - `toolChoice` must be `'auto'` or `'none'`
 - `providerOptions.anthropic.topK` must be omitted
 
-Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude
+Claude Opus 5.6, Claude Sonnet 5.6, Claude Opus 5.5, Claude Sonnet 5.5, Claude
+Fable 5.2, Claude Mythos 5.2, Claude
 Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Mythos 5, Mythos Preview, Opus 5,
 Opus 4.8, Opus 4.7, and Sonnet 5 also reject non-default sampling parameters
 when you do not explicitly enable reasoning. For these models, use
@@ -506,7 +517,8 @@ Claude Haiku 5.5 rejects non-default sampling parameters on every request. Set
 `temperature` to `1` or `topP` to `0.99`, and omit `topK`. A request cannot
 include both `temperature` and `topP`.
 
-Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude
+Claude Opus 5.6, Claude Sonnet 5.6, Claude Opus 5.5, Claude Sonnet 5.5, Claude
+Fable 5.2, Claude Mythos 5.2, Claude
 Fable 5.1, and Claude Mythos 5.1 reject `toolChoice: 'required'` and
 `toolChoice: { type: 'tool', toolName }` on every request. `'auto'` and
 `'none'` remain valid. Claude Fable 5, Claude
@@ -722,7 +734,7 @@ Anthropic reports cache usage in `result.usage.inputTokenDetails`:
 
 Anthropic only caches prompts above the model's minimum cacheable length:
 
-- 512 tokens for Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1
+- 512 tokens for Claude Opus 5.6, Claude Sonnet 5.6, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1
 - 1024 tokens for Claude Opus 4.8
 - 1024 tokens for Claude Sonnet 4.5, Claude Opus 4.1, Claude Opus 4, Claude Sonnet 4, and Claude Sonnet 3.7
 - 2048 tokens for Claude Sonnet 4.6

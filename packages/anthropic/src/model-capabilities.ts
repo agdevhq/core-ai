@@ -30,7 +30,7 @@ const MAX_EFFORTS = [
 
 function createCapabilities(
     supportedEfforts: readonly ReasoningEffort[],
-    supportsStrictToolSchemas: boolean,
+    strictSchemas: ModelCapabilities['tools']['strictSchemas'],
     toolDiscovery: ToolDiscoverySupport,
     reasoningMode: 'optional' | 'always-on',
     systemPlacement: SystemMessagePlacement,
@@ -48,20 +48,7 @@ function createCapabilities(
         },
         modalities: MULTIMODAL_INPUT_MODALITIES,
         tools: {
-            // Both caps are enforced by the API but absent from Anthropic's
-            // docs pages; the rejections read: 'Too many strict tools (22).
-            // The maximum number of strict tools supported is 20. Try
-            // reducing the number of tools marked as strict.' and 'Schemas
-            // contains too many parameters with union types (18 parameters
-            // with type arrays or anyOf). [...] (limit: 16 parameters with
-            // unions)'.
-            strictSchemas: supportsStrictToolSchemas
-                ? {
-                      ...SUPPORTED_TOOL_SCHEMA_STRICTNESS,
-                      maxStrictTools: 20,
-                      maxUnionParameters: 16,
-                  }
-                : UNSUPPORTED_TOOL_SCHEMA_STRICTNESS,
+            strictSchemas,
             toolDiscovery,
         },
         messages: { systemPlacement },
@@ -76,11 +63,13 @@ const ADAPTIVE_MAX_EFFORT_MODELS = new Set([
     'claude-fable-5',
     'claude-mythos-5',
     'claude-mythos-preview',
+    'claude-opus-5-6',
     'claude-opus-5-5',
     'claude-opus-5',
     'claude-opus-4-8',
     'claude-opus-4-7',
     'claude-opus-4-6',
+    'claude-sonnet-5-6',
     'claude-sonnet-5-5',
     'claude-sonnet-5',
     'claude-sonnet-4-6',
@@ -112,6 +101,15 @@ const PRE_4_5_MODELS = new Set([
     'claude-2',
     'claude-instant-1.2',
     'claude-instant-1',
+]);
+
+/**
+ * Models later than Claude 5.5 accept 256 strict tools per request and have no
+ * limit on union-typed parameters.
+ */
+const RAISED_STRICT_TOOL_LIMIT_MODELS = new Set([
+    'claude-opus-5-6',
+    'claude-sonnet-5-6',
 ]);
 
 /**
@@ -154,7 +152,9 @@ const ALWAYS_ON_THINKING_MODELS = new Set([
     'claude-mythos-5-2',
     'claude-fable-5-1',
     'claude-mythos-5-1',
+    'claude-opus-5-6',
     'claude-opus-5-5',
+    'claude-sonnet-5-6',
 ]);
 
 const ALWAYS_REJECTED_FORCED_TOOL_CHOICE_MODELS = new Set([
@@ -162,7 +162,9 @@ const ALWAYS_REJECTED_FORCED_TOOL_CHOICE_MODELS = new Set([
     'claude-mythos-5-2',
     'claude-fable-5-1',
     'claude-mythos-5-1',
+    'claude-opus-5-6',
     'claude-opus-5-5',
+    'claude-sonnet-5-6',
     'claude-sonnet-5-5',
 ]);
 
@@ -174,10 +176,12 @@ const ALWAYS_RESTRICTED_SAMPLING_MODELS = new Set([
     'claude-fable-5',
     'claude-mythos-5',
     'claude-mythos-preview',
+    'claude-opus-5-6',
     'claude-opus-5-5',
     'claude-opus-5',
     'claude-opus-4-8',
     'claude-opus-4-7',
+    'claude-sonnet-5-6',
     'claude-sonnet-5-5',
     'claude-sonnet-5',
     'claude-haiku-5-5',
@@ -212,11 +216,13 @@ const MAX_OUTPUT_TOKENS: Record<string, number> = {
     'claude-fable-5': 128_000,
     'claude-mythos-5': 128_000,
     'claude-mythos-preview': 128_000,
+    'claude-opus-5-6': 128_000,
     'claude-opus-5-5': 128_000,
     'claude-opus-5': 128_000,
     'claude-opus-4-8': 128_000,
     'claude-opus-4-7': 128_000,
     'claude-opus-4-6': 128_000,
+    'claude-sonnet-5-6': 128_000,
     'claude-sonnet-5-5': 128_000,
     'claude-sonnet-5': 128_000,
     'claude-sonnet-4-6': 128_000,
@@ -260,12 +266,33 @@ export function getAnthropicModelCapabilities(
 
     return createCapabilities(
         supportedEfforts,
-        supportsAnthropicStrictToolSchemas(modelId),
+        getAnthropicStrictSchemas(modelId),
         supportsAnthropicNativeToolDiscovery(modelId) ? 'native' : 'emulated',
         isAnthropicThinkingAlwaysOn(modelId) ? 'always-on' : 'optional',
         getAnthropicSystemPlacement(modelId),
         MAX_OUTPUT_TOKENS[normalizeModelId(modelId)]
     );
+}
+
+function getAnthropicStrictSchemas(
+    modelId: string
+): ModelCapabilities['tools']['strictSchemas'] {
+    if (!supportsAnthropicStrictToolSchemas(modelId)) {
+        return UNSUPPORTED_TOOL_SCHEMA_STRICTNESS;
+    }
+    if (RAISED_STRICT_TOOL_LIMIT_MODELS.has(normalizeModelId(modelId))) {
+        return { ...SUPPORTED_TOOL_SCHEMA_STRICTNESS, maxStrictTools: 256 };
+    }
+    // Claude 5.5 and earlier: the API enforces both caps. The rejections read:
+    // 'Too many strict tools (22). The maximum number of strict tools supported
+    // is 20. Try reducing the number of tools marked as strict.' and 'Schemas
+    // contains too many parameters with union types (18 parameters with type
+    // arrays or anyOf). [...] (limit: 16 parameters with unions)'.
+    return {
+        ...SUPPORTED_TOOL_SCHEMA_STRICTNESS,
+        maxStrictTools: 20,
+        maxUnionParameters: 16,
+    };
 }
 
 function getAnthropicSystemPlacement(modelId: string): SystemMessagePlacement {
