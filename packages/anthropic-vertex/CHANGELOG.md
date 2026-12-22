@@ -1,5 +1,13 @@
 # @core-ai/anthropic-vertex
 
+## 0.39.10
+
+### Patch Changes
+
+- Updated dependencies [5785305]
+    - @core-ai/anthropic@0.39.10
+    - @core-ai/core-ai@0.39.10
+
 ## 0.39.9
 
 ### Patch Changes
