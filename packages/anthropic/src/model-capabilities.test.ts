@@ -23,6 +23,8 @@ describe('normalizeModelId', () => {
         expect(normalizeModelId('claude-haiku-4-5@20251001')).toBe(
             'claude-haiku-4-5'
         );
+        expect(normalizeModelId('claude-opus-5-6')).toBe('claude-opus-5-6');
+        expect(normalizeModelId('claude-sonnet-5-6')).toBe('claude-sonnet-5-6');
         expect(normalizeModelId('claude-opus-5-5')).toBe('claude-opus-5-5');
         expect(normalizeModelId('claude-fable-5-2')).toBe('claude-fable-5-2');
         expect(normalizeModelId('claude-mythos-5-2')).toBe('claude-mythos-5-2');
@@ -73,7 +75,9 @@ describe('getAnthropicModelCapabilities', () => {
     });
 
     it.each([
+        'claude-opus-5-6',
         'claude-opus-5-5',
+        'claude-sonnet-5-6',
         'claude-fable-5-2',
         'claude-mythos-5-2',
         'claude-fable-5-1',
@@ -184,6 +188,15 @@ describe('getAnthropicModelCapabilities', () => {
         });
     });
 
+    it.each(['claude-opus-5-6', 'claude-sonnet-5-6'])(
+        'should report the raised strict tool limits for %s',
+        (modelId) => {
+            expect(
+                getAnthropicModelCapabilities(modelId).tools.strictSchemas
+            ).toEqual({ supported: true, maxStrictTools: 256 });
+        }
+    );
+
     it.each([
         'claude-sonnet-4',
         'claude-opus-4-1',
@@ -203,10 +216,12 @@ describe('getAnthropicModelCapabilities', () => {
         'claude-mythos-5-2',
         'claude-fable-5-1',
         'claude-mythos-5-1',
+        'claude-opus-5-6',
         'claude-opus-5-5',
         'claude-opus-5',
         'claude-opus-4-8',
         'claude-opus-4-8-20260101',
+        'claude-sonnet-5-6',
         'claude-sonnet-5-5',
         'claude-sonnet-5',
         'claude-haiku-5-5',
@@ -263,11 +278,13 @@ describe('output ceilings', () => {
         ['claude-fable-5', 128_000],
         ['claude-mythos-5', 128_000],
         ['claude-mythos-preview', 128_000],
+        ['claude-opus-5-6', 128_000],
         ['claude-opus-5-5', 128_000],
         ['claude-opus-5', 128_000],
         ['claude-opus-4-8', 128_000],
         ['claude-opus-4-7', 128_000],
         ['claude-opus-4-6', 128_000],
+        ['claude-sonnet-5-6', 128_000],
         ['claude-sonnet-5-5', 128_000],
         ['claude-sonnet-5', 128_000],
         ['claude-sonnet-4-6', 128_000],
@@ -308,7 +325,9 @@ describe('interleaved thinking beta', () => {
 
 describe('forced tool choice', () => {
     it.each([
+        'claude-opus-5-6',
         'claude-opus-5-5',
+        'claude-sonnet-5-6',
         'claude-sonnet-5-5',
         'claude-fable-5-2',
         'claude-mythos-5-2',
@@ -339,6 +358,12 @@ describe('forced tool choice', () => {
 
 describe('sampling restrictions', () => {
     it('should identify models that always reject non-default sampling', () => {
+        expect(restrictsAnthropicSamplingParamsAlways('claude-opus-5-6')).toBe(
+            true
+        );
+        expect(
+            restrictsAnthropicSamplingParamsAlways('claude-sonnet-5-6')
+        ).toBe(true);
         expect(restrictsAnthropicSamplingParamsAlways('claude-opus-5-5')).toBe(
             true
         );

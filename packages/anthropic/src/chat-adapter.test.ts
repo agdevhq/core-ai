@@ -1362,6 +1362,8 @@ describe('reasoning support', () => {
         expect(clamped).toHaveProperty('output_config.effort', 'high');
 
         for (const modelId of [
+            'claude-opus-5-6',
+            'claude-sonnet-5-6',
             'claude-opus-5-5',
             'claude-sonnet-5-5',
             'claude-fable-5-2',
@@ -1383,6 +1385,8 @@ describe('reasoning support', () => {
     });
 
     it.each([
+        'claude-opus-5-6',
+        'claude-sonnet-5-6',
         'claude-opus-5-5',
         'claude-sonnet-5-5',
         'claude-fable-5-2',
@@ -1781,6 +1785,20 @@ describe('reasoning support', () => {
     });
 
     it('should reject non-default sampling for newer models without explicit reasoning', () => {
+        expect(() =>
+            createStreamRequest('claude-opus-5-6', 4096, {
+                messages: [{ role: 'user', content: 'Hi' }],
+                temperature: 0.5,
+            })
+        ).toThrowError(ValidationError);
+
+        expect(() =>
+            createStreamRequest('claude-sonnet-5-6', 4096, {
+                messages: [{ role: 'user', content: 'Hi' }],
+                temperature: 0.5,
+            })
+        ).toThrowError(ValidationError);
+
         expect(() =>
             createStreamRequest('claude-opus-5-5', 4096, {
                 messages: [{ role: 'user', content: 'Hi' }],
