@@ -283,9 +283,9 @@ function getAnthropicStrictSchemas(
     if (RAISED_STRICT_TOOL_LIMIT_MODELS.has(normalizeModelId(modelId))) {
         return { ...SUPPORTED_TOOL_SCHEMA_STRICTNESS, maxStrictTools: 256 };
     }
-    // Both caps are enforced by the API; the rejections read: 'Too many
-    // strict tools (22). The maximum number of strict tools supported is 20.
-    // Try reducing the number of tools marked as strict.' and 'Schemas
+    // Claude 5.5 and earlier: the API enforces both caps. The rejections read:
+    // 'Too many strict tools (22). The maximum number of strict tools supported
+    // is 20. Try reducing the number of tools marked as strict.' and 'Schemas
     // contains too many parameters with union types (18 parameters with type
     // arrays or anyOf). [...] (limit: 16 parameters with unions)'.
     return {
