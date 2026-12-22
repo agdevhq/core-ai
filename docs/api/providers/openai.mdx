@@ -103,6 +103,7 @@ const imageGen = openai.imageModel('gpt-image-1');
       <li><strong>gpt-6.2-sol</strong> - Everyday model for coding and agent workflows at scale</li>
       <li><strong>gpt-6.1-sol</strong> - Near-Astra model for complex coding, computer use, and professional work</li>
       <li><strong>gpt-6.2-sol-healthcare</strong> - GPT-6.2 Sol with a harness tailored to clinical questions (Responses API only)</li>
+      <li><strong>gpt-6.2-cyber</strong> - Model for authorized security research (Responses API only, text input only, requires Daybreak Red and model approval)</li>
       <li><strong>gpt-6.1-sol-healthcare</strong> - GPT-6.1 Sol with a harness tailored to clinical questions (Responses API only)</li>
       <li><strong>gpt-6.1-terra</strong> - Fast, efficient model for visual reasoning, computer use, and writing</li>
       <li><strong>gpt-6.1-terra-healthcare</strong> - GPT-6.1 Terra with a harness tailored to clinical questions (Responses API only)</li>
@@ -354,8 +355,8 @@ contract and error reasons.
 ### Tool discovery
 
 On the Responses API, GPT-5.4 and later models with tool search report
-`tools.toolDiscovery: 'native'`. `gpt-5.4-nano`, `gpt-5.5-pro`, earlier models,
-and unrecognized model IDs report `'emulated'`. Fine-tuned models inherit the
+`tools.toolDiscovery: 'native'`. `gpt-6.2-cyber`, `gpt-5.4-nano`,
+`gpt-5.5-pro`, earlier models, and unrecognized model IDs report `'emulated'`. Fine-tuned models inherit the
 base model's value. Chat Completions models always report `'emulated'`.
 
 Natively, the discovery tool is a client-executed `tool_search` tool.
@@ -436,7 +437,7 @@ const capabilities = getOpenAIModelCapabilities('gpt-5.2');
 
 `reasoning.mode` is `always-on` for `gpt-6.3-astra`,
 `gpt-6.3-astra-healthcare`, `gpt-6.2-astra`, `gpt-6.2-astra-healthcare`,
-`gpt-6.2-sol`, `gpt-6.2-sol-healthcare`, `gpt-6.1-sol`,
+`gpt-6.2-sol`, `gpt-6.2-sol-healthcare`, `gpt-6.2-cyber`, `gpt-6.1-sol`,
 `gpt-6.1-sol-healthcare`, `gpt-6.1-terra`, `gpt-6.1-terra-healthcare`,
 `gpt-6-astra`, `gpt-6-astra-healthcare`, `gpt-6-sol`, `gpt-6-luna`, and
 `gpt-6-luna-healthcare`.
@@ -455,7 +456,7 @@ select `max_tokens` or `max_completion_tokens`; the Responses API is unaffected.
 `modalities.input` is `['text', 'image', 'file']` for the GPT-4, GPT-5, and
 GPT-6 families, `o1`, `o3`, `o3-pro`, and `o4-mini` (image sources: `base64` and
 `url`). `gpt-6.3-astra` and `gpt-6.3-astra-healthcare` also include `audio`
-on the Responses model. It is `['text']` for `gpt-3.5-turbo`, `o1-mini`, and `o3-mini`. Model
+on the Responses model. It is `['text']` for `gpt-6.2-cyber`, `gpt-3.5-turbo`, `o1-mini`, and `o3-mini`. Model
 IDs outside the registry allow image and file input but do not advertise audio.
 `modalities.output` is `['text']` for all chat models.
 
@@ -541,6 +542,7 @@ Reasoning support depends on the selected model family:
 | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` | `low`, `medium`, `high`, `max` |
 | `gpt-6.3-astra-healthcare`, `gpt-6.2-astra-healthcare`, `gpt-6.2-sol-healthcare`, `gpt-6.1-sol-healthcare`, `gpt-6.1-terra-healthcare`, `gpt-6-astra-healthcare`, `gpt-6-luna-healthcare` | `low`, `medium`, `high`, `max` |
+| `gpt-6.2-cyber`                                                                                                  | `low`, `medium`, `high`, `max`     |
 | `gpt-5.6-sol`                                                                                                    | `low`, `medium`, `high`, `max`     |
 | `gpt-5.6-terra`                                                                                                  | `low`, `medium`, `high`            |
 | `gpt-5.6-luna`                                                                                                   | `minimal`, `low`, `medium`, `high` |
@@ -577,6 +579,10 @@ Reasoning support depends on the selected model family:
     `gpt-6.1-sol-healthcare`, `gpt-6.1-terra-healthcare`,
     `gpt-6-astra-healthcare`, and `gpt-6-luna-healthcare` are available only
     on the Responses API and share the capabilities of their base model.
+    `gpt-6.2-cyber` is available only on the Responses API, to organizations
+    with [Daybreak Red and approval for the model](https://developers.openai.com/api/docs/guides/daybreak#set-up-gpt-62-cyber).
+    It accepts text input only. OpenAI does not list function calling for it;
+    tools you pass are still forwarded.
     GPT-6 Sol and Luna support Chat Completions function calling. The adapter
     forwards tools and `reasoning` as you set them, the same as GPT-5.6. OpenAI
     accepts function tools on these models only when the effective reasoning

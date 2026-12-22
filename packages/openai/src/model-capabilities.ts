@@ -205,6 +205,16 @@ const GPT_6_3_ASTRA_CAPABILITIES = {
     modalities: GPT_6_3_ASTRA_MODALITIES,
     responsesAudioInput: true,
 } as const satisfies OpenAIModelCapabilities;
+// GPT-6.2 Cyber is served on the Responses API only. OpenAI lists text as its
+// only input modality and does not list tool search for it.
+const GPT_6_2_CYBER_CAPABILITIES = createCapabilities({
+    supportedEfforts: GPT_6_EFFORTS,
+    restrictsSamplingParams: true,
+    modalities: TEXT_ONLY_MODALITIES,
+    reasoningMode: 'always-on',
+    functionCalling: 'unsupported',
+    nativeMaxEffort: true,
+});
 const GPT_6_SOL_LUNA_CAPABILITIES = withNativeToolDiscovery(
     createCapabilities({
         supportedEfforts: GPT_6_EFFORTS,
@@ -306,6 +316,7 @@ export const OPENAI_MODEL_CAPABILITIES = {
     'gpt-6.2-astra-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.2-sol': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.2-sol-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
+    'gpt-6.2-cyber': GPT_6_2_CYBER_CAPABILITIES,
     'gpt-6.1-sol': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.1-sol-healthcare': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
     'gpt-6.1-terra': GPT_6_NO_CHAT_FUNCTION_CALLING_CAPABILITIES,
