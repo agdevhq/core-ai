@@ -112,6 +112,28 @@ describe('getOpenAIModelCapabilities', () => {
         }
     );
 
+    it('should return text-only always-on capabilities for gpt-6.2-cyber', () => {
+        const capabilities = getOpenAIModelCapabilities('gpt-6.2-cyber');
+        expect(capabilities.reasoning).toEqual({
+            mode: 'always-on',
+            supportedEfforts: ['low', 'medium', 'high', 'max'],
+            restrictsSamplingParams: true,
+            supportedToolChoices: ['auto', 'none', 'required', 'tool'],
+        });
+        expect(capabilities.nativeMaxEffort).toBe(true);
+        expect(capabilities.modalities).toEqual({
+            input: ['text'],
+            output: ['text'],
+        });
+        expect(capabilities.tools.toolDiscovery).toBe('emulated');
+        expect(capabilities.chatCompletions.functionCalling).toBe(
+            'unsupported'
+        );
+        expect(getOpenAIModelCapabilities('gpt-6.2-cyber-20261221')).toEqual(
+            capabilities
+        );
+    });
+
     it.each(['gpt-6-sol', 'gpt-6-luna', 'gpt-6-luna-healthcare'])(
         'should return always-on capabilities with supported Chat Completions tools for %s',
         (modelId) => {

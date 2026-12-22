@@ -795,6 +795,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
         'gpt-6.2-sol-healthcare',
+        'gpt-6.2-cyber',
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
@@ -810,6 +811,27 @@ describe('createGenerateRequest', () => {
             effort: 'max',
             summary: 'auto',
         });
+    });
+
+    it('should reject image input for gpt-6.2-cyber', () => {
+        expect(() =>
+            createGenerateRequest('gpt-6.2-cyber', {
+                messages: [
+                    {
+                        role: 'user',
+                        content: [
+                            {
+                                type: 'image',
+                                source: {
+                                    type: 'url',
+                                    url: 'https://example.com/a.png',
+                                },
+                            },
+                        ],
+                    },
+                ],
+            })
+        ).toThrowError(ValidationError);
     });
 
     it('should send max effort for passed-in models with nativeMaxEffort', () => {
@@ -883,6 +905,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
         'gpt-6.2-sol-healthcare',
+        'gpt-6.2-cyber',
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
@@ -907,6 +930,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.2-astra-healthcare',
         'gpt-6.2-sol',
         'gpt-6.2-sol-healthcare',
+        'gpt-6.2-cyber',
         'gpt-6.1-sol',
         'gpt-6.1-sol-healthcare',
         'gpt-6.1-terra',
