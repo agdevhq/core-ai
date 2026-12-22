@@ -1029,6 +1029,85 @@ function asCompletionEvent(value: {
     };
 }
 
+describe('prompt caching', () => {
+    // The shape the SDK returns: it keeps the cache details untyped and under
+    // their API name.
+    const usage = {
+        promptTokens: 100,
+        completionTokens: 5,
+        totalTokens: 105,
+        prompt_tokens_details: { cached_tokens: 64 },
+    };
+
+    it('should send promptCacheKey', () => {
+        const request = createGenerateRequest('mistral-large-latest', {
+            messages: [{ role: 'user', content: 'Hi' }],
+            providerOptions: { mistral: { promptCacheKey: 'conversation-1' } },
+        });
+
+        expect(request).toMatchObject({ promptCacheKey: 'conversation-1' });
+    });
+
+    it('should report cached tokens of a response', () => {
+        const result = mapGenerateResponse(
+            asChatCompletionResponse({
+                choices: [
+                    {
+                        index: 0,
+                        finishReason: 'stop',
+                        message: { role: 'assistant', content: 'Hello!' },
+                    },
+                ],
+                usage,
+            })
+        );
+
+        expect(result.usage.inputTokens).toBe(100);
+        expect(result.usage.inputTokenDetails.cacheReadTokens).toBe(64);
+    });
+
+    it('should report cached tokens of a stream', async () => {
+        const events = [];
+        for await (const event of transformStream(
+            toAsyncIterable<CompletionEvent>([
+                asCompletionEvent({
+                    choices: [
+                        {
+                            index: 0,
+                            finishReason: 'stop',
+                            delta: { content: 'Hello!' },
+                        },
+                    ],
+                    usage,
+                }),
+            ])
+        )) {
+            events.push(event);
+        }
+
+        expect(events.at(-1)).toMatchObject({
+            type: 'finish',
+            usage: {
+                inputTokens: 100,
+                inputTokenDetails: { cacheReadTokens: 64 },
+            },
+        });
+    });
+
+    it('should report no cached tokens when the API omits the details', () => {
+        const result = mapGenerateResponse(
+            asChatCompletionResponse({
+                usage: {
+                    ...usage,
+                    prompt_tokens_details: null,
+                },
+            })
+        );
+
+        expect(result.usage.inputTokenDetails.cacheReadTokens).toBe(0);
+    });
+});
+
 describe('system message placement', () => {
     it('should keep a later system message in place', () => {
         const request = createGenerateRequest('mistral-large-latest', {

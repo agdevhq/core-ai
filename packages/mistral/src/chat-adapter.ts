@@ -44,6 +44,7 @@ import {
     validateMessages,
     validateToolSchemaStrictness,
 } from '@core-ai/core-ai';
+import { z } from 'zod';
 import {
     parseMistralGenerateProviderOptions,
     type MistralGenerateProviderOptions,
@@ -430,6 +431,9 @@ function mapMistralProviderOptionsToRequest<TRequest extends object>(
         ...(providerOptions.safePrompt !== undefined
             ? { safePrompt: providerOptions.safePrompt }
             : {}),
+        ...(providerOptions.promptCacheKey !== undefined
+            ? { promptCacheKey: providerOptions.promptCacheKey }
+            : {}),
     };
 }
 
@@ -712,12 +716,21 @@ function mapFinishReason(reason: string | null | undefined): FinishReason {
     return 'unknown';
 }
 
+// The SDK does not type the cache details of `UsageInfo`. It passes them
+// through under their API name.
+const cachedUsageSchema = z.object({
+    prompt_tokens_details: z.object({ cached_tokens: z.number() }),
+});
+
 function mapUsage(usage: UsageInfo | undefined): GenerateResult['usage'] {
+    const cachedUsage = cachedUsageSchema.safeParse(usage);
+
     return {
         inputTokens: usage?.promptTokens ?? 0,
         outputTokens: usage?.completionTokens ?? 0,
         inputTokenDetails: {
-            cacheReadTokens: 0,
+            cacheReadTokens:
+                cachedUsage.data?.prompt_tokens_details.cached_tokens ?? 0,
             cacheWriteTokens: 0,
         },
         outputTokenDetails: {},

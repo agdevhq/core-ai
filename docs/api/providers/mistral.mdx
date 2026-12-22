@@ -311,12 +311,15 @@ const result = await generate({
             randomSeed: 42,
             parallelToolCalls: true,
             safePrompt: true,
+            promptCacheKey: 'conversation-42',
         },
     },
 });
 ```
 
-Available fields: `stopSequences`, `frequencyPenalty`, `presencePenalty`, `randomSeed`, `parallelToolCalls`, `promptMode`, `safePrompt`.
+Available fields: `stopSequences`, `frequencyPenalty`, `presencePenalty`, `randomSeed`, `parallelToolCalls`, `promptMode`, `safePrompt`, `promptCacheKey`.
+
+Send the same `promptCacheKey` with requests that share a prefix, such as the turns of one conversation, to raise the chance of a cache hit. `usage.inputTokenDetails.cacheReadTokens` reports the tokens read from the cache. Do not put sensitive data in the key.
 
 <Tip>
     Use `parallelToolCalls` to enable or disable parallel tool execution when
