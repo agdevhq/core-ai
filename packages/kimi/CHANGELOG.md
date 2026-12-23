@@ -1,5 +1,14 @@
 # @core-ai/kimi
 
+## 0.39.11
+
+### Patch Changes
+
+- Updated dependencies [331ab99]
+- Updated dependencies [331ab99]
+    - @core-ai/core-ai@0.39.11
+    - @core-ai/openai@0.39.11
+
 ## 0.39.10
 
 ### Patch Changes

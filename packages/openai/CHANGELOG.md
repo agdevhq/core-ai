@@ -1,5 +1,13 @@
 # @core-ai/openai
 
+## 0.39.11
+
+### Patch Changes
+
+- 331ab99: Map `cache_write_tokens` into `usage.inputTokenDetails.cacheWriteTokens` for the Responses API and Chat Completions, including streaming usage chunks. `inputTokens` stays inclusive of cache reads and writes. Responses that omit the field still report `0`.
+- Updated dependencies [331ab99]
+    - @core-ai/core-ai@0.39.11
+
 ## 0.39.10
 
 ### Patch Changes

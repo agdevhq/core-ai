@@ -1,5 +1,13 @@
 # @core-ai/mistral
 
+## 0.39.11
+
+### Patch Changes
+
+- 69e8465: Add the `promptCacheKey` provider option, sent as `prompt_cache_key`, and report cached prompt tokens in `usage.inputTokenDetails.cacheReadTokens`.
+- Updated dependencies [331ab99]
+    - @core-ai/core-ai@0.39.11
+
 ## 0.39.10
 
 ### Patch Changes

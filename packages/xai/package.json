@@ -1,6 +1,6 @@
 {
     "name": "@core-ai/xai",
-    "version": "0.39.10",
+    "version": "0.39.11",
     "description": "xAI (Grok) provider package for @core-ai/core-ai",
     "license": "MIT",
     "author": "Omnifact (https://omnifact.ai)",
@@ -45,8 +45,8 @@
         "test:watch": "vitest"
     },
     "dependencies": {
-        "@core-ai/core-ai": "^0.39.10",
-        "@core-ai/openai": "^0.39.10",
+        "@core-ai/core-ai": "^0.39.11",
+        "@core-ai/openai": "^0.39.11",
         "zod": "^4.0.0"
     },
     "devDependencies": {
