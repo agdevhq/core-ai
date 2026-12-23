@@ -58,8 +58,8 @@ const mistral = createMistral({
   </Accordion>
 
   <Accordion title="Large models" icon="star">
-    - **mistral-large-4** and **mistral-large-4-0** — Mistral Large 4 (public
-      preview). Multimodal, 1M context, adjustable reasoning
+    - **mistral-large-4** and **mistral-large-4-0** — Mistral Large 4.
+      Multimodal, 1M context, always-on reasoning (`low`, `medium`, `high`)
     - **mistral-large-latest** — latest general-availability Large model
       (Large 3, `mistral-large-2512`)
   </Accordion>
@@ -95,22 +95,22 @@ const mistral = createMistral({
 | Streaming        | Yes                                                                |
 | Function Calling | Yes                                                                |
 | Vision           | Yes                                                                |
-| Reasoning        | Adjustable on Small 4, Medium 3.5, Large 4, and GLM 5.3; always on for Mistral 5 |
+| Reasoning        | Adjustable on Small 4, Medium 3.5, and GLM 5.3; always on for Large 4 and Mistral 5 |
 | Embeddings       | Yes                                                                |
 | Image Generation | No                                                                 |
 
 ## Model capabilities
 
 `reasoning.mode` is `optional` when the model accepts `reasoning_effort`, and
-`unsupported` otherwise. Mistral 5 reports `always-on`: it rejects `none` and
-thinks when the parameter is omitted. Omitting `reasoning` does not send the
-parameter.
+`unsupported` otherwise. Large 4 and Mistral 5 report `always-on`: they reject
+`none` and think when the parameter is omitted. Omitting `reasoning` does not
+send the parameter.
 
 | Models     | IDs                                                                                                      | `supportedEfforts`   | Sent as                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------- |
 | Small 4    | `mistral-small-latest`, `mistral-small-2603`, and later `mistral-small-YYMM`                             | `minimal`, `high`    | `minimal` and `low` → `none`; `medium`, `high`, and `max` → `high`    |
 | Medium 3.5 | `mistral-medium-latest`, `mistral-medium-3`, `mistral-medium-3-5`, and `mistral-medium-YYMM` from `2604` | `minimal`, `high`    | same mapping as Small 4                                               |
-| Large 4    | `mistral-large-4`, `mistral-large-4-0`                                                                   | `minimal`, `high`    | same mapping as Small 4                                               |
+| Large 4    | `mistral-large-4`, `mistral-large-4-0`                                                                   | `low`, `medium`, `high` | `minimal` → `low`; `max` → `high`; the others pass through            |
 | GLM 5.3    | `zai-glm-5-3`, `zai-glm-5`, `zai-glm-latest`, `zai-glm-5-2`                                              | `low`, `high`, `max` | `minimal` and `medium` → `low`; `low`, `high`, and `max` pass through |
 | Mistral 5  | `mistral-5-flash`, `mistral-5-0-flash`, `mistral-5-nano`, `mistral-5-0-nano`                             | `low`, `high`, `max` | same mapping as GLM 5.3                                               |
 
