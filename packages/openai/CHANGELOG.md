@@ -1,5 +1,12 @@
 # @core-ai/openai
 
+## 0.39.12
+
+### Patch Changes
+
+- f80ccf2: Fix reasoning efforts for `gpt-5.6-luna`. It now reports `low`, `medium`, and `high`. `minimal` is sent as `low`, because the API does not support `minimal` for this model.
+    - @core-ai/core-ai@0.39.12
+
 ## 0.39.11
 
 ### Patch Changes

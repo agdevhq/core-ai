@@ -1,6 +1,6 @@
 {
     "name": "@core-ai/openai-compat",
-    "version": "0.39.11",
+    "version": "0.39.12",
     "description": "OpenAI-compatible Chat Completions provider for @core-ai/core-ai",
     "license": "MIT",
     "author": "Omnifact (https://omnifact.ai)",
@@ -45,8 +45,8 @@
         "test:watch": "vitest"
     },
     "dependencies": {
-        "@core-ai/core-ai": "^0.39.11",
-        "@core-ai/openai": "^0.39.11"
+        "@core-ai/core-ai": "^0.39.12",
+        "@core-ai/openai": "^0.39.12"
     },
     "devDependencies": {
         "@core-ai/eslint-config": "*",
