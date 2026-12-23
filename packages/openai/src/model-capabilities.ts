@@ -331,7 +331,7 @@ export const OPENAI_MODEL_CAPABILITIES = {
         SAMPLING_RESTRICTED_STANDARD_CAPABILITIES
     ),
     'gpt-5.6-luna': withNativeToolDiscovery(
-        GPT_5_MINIMAL_REASONING_CAPABILITIES
+        SAMPLING_RESTRICTED_STANDARD_CAPABILITIES
     ),
     'gpt-5.5': GPT_5_4_MAX_REASONING_CAPABILITIES,
     // OpenAI does not list tool search for gpt-5.5-pro and gpt-5.4-nano.
