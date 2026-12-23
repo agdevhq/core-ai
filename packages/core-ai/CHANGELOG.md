@@ -1,5 +1,7 @@
 # @core-ai/core-ai
 
+## 0.39.12
+
 ## 0.39.11
 
 ### Patch Changes
