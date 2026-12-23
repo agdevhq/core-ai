@@ -13,6 +13,7 @@ export const mistralGenerateProviderOptionsSchema = z
         parallelToolCalls: z.boolean().optional(),
         promptMode: z.string().optional(),
         safePrompt: z.boolean().optional(),
+        promptCacheKey: z.string().optional(),
     })
     .strict();
 
