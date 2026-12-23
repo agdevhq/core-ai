@@ -1,5 +1,11 @@
 # @core-ai/core-ai
 
+## 0.39.11
+
+### Patch Changes
+
+- 331ab99: Clarify that `usage.inputTokenDetails.cacheWriteTokens` is populated when a provider reports cache writes, and is `0` otherwise.
+
 ## 0.39.10
 
 ## 0.39.9

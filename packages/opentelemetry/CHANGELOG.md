@@ -1,5 +1,12 @@
 # @core-ai/opentelemetry
 
+## 0.39.11
+
+### Patch Changes
+
+- Updated dependencies [331ab99]
+    - @core-ai/core-ai@0.39.11
+
 ## 0.39.10
 
 ### Patch Changes
