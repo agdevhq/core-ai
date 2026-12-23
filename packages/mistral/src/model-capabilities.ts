@@ -15,7 +15,8 @@ export type MistralModelCapabilities = ModelCapabilities;
 const MISTRAL_VERSION_SUFFIX_PATTERN = /-(?:latest|\d{4})$/;
 
 const DATED_MODEL_ID_PATTERN = /^(mistral-small|mistral-medium)-(\d{4})$/;
-const LARGE_4_MODEL_ID_PATTERN = /^mistral-large-4(?:-\d+)?$/;
+/** `mistral-large-latest` resolves to Large 4, unlike the pinned `-YYMM` ids. */
+const LARGE_4_MODEL_ID_PATTERN = /^mistral-large-(?:4(?:-\d+)?|latest)$/;
 const MISTRAL_5_MODEL_ID_PATTERN = /^mistral-5(?:-0)?-(?:flash|nano)$/;
 
 /**

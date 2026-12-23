@@ -51,7 +51,6 @@ describe('getMistralModelCapabilities', () => {
     );
 
     it.each([
-        'mistral-large-latest',
         'mistral-large-2512',
         'mistral-medium-2508',
         'mistral-small-2506',
@@ -78,7 +77,7 @@ describe('getMistralModelCapabilities', () => {
         );
     });
 
-    it.each(['mistral-large-4', 'mistral-large-4-0'])(
+    it.each(['mistral-large-4', 'mistral-large-4-0', 'mistral-large-latest'])(
         'should report always-on low, medium, and high reasoning for %s',
         (modelId) => {
             expect(getMistralModelCapabilities(modelId).reasoning).toEqual({

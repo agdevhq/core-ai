@@ -604,7 +604,7 @@ describe('reasoning support', () => {
 
     it.each([
         'magistral-medium-latest',
-        'mistral-large-latest',
+        'mistral-large-2512',
         'mistral-small-2506',
         'mistral-medium-2508',
         'codestral-latest',
@@ -633,6 +633,7 @@ describe('reasoning support', () => {
         ['mistral-large-4', 'medium', 'medium'],
         ['mistral-large-4', 'max', 'high'],
         ['mistral-large-4-0', 'high', 'high'],
+        ['mistral-large-latest', 'minimal', 'low'],
         ['zai-glm-5-3', 'minimal', 'low'],
         ['zai-glm-5-3', 'low', 'low'],
         ['zai-glm-latest', 'medium', 'low'],
