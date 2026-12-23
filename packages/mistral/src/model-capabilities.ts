@@ -15,7 +15,8 @@ export type MistralModelCapabilities = ModelCapabilities;
 const MISTRAL_VERSION_SUFFIX_PATTERN = /-(?:latest|\d{4})$/;
 
 const DATED_MODEL_ID_PATTERN = /^(mistral-small|mistral-medium)-(\d{4})$/;
-const LARGE_4_MODEL_ID_PATTERN = /^mistral-large-4(?:-\d+)?$/;
+/** `mistral-large-latest` resolves to Large 4, unlike the pinned `-YYMM` ids. */
+const LARGE_4_MODEL_ID_PATTERN = /^mistral-large-(?:4(?:-\d+)?|latest)$/;
 const MISTRAL_5_MODEL_ID_PATTERN = /^mistral-5(?:-0)?-(?:flash|nano)$/;
 
 /**
@@ -39,12 +40,23 @@ const NO_REASONING = {
 } as const satisfies ModelCapabilities['reasoning'];
 
 /**
- * Mistral's own adjustable models accept `none` and `high`. `minimal` is the
- * off switch (`none`); `high` is the on switch.
+ * Small 4 and Medium 3.5 accept `none` and `high`. `minimal` is the off switch
+ * (`none`); `high` is the on switch.
  */
 const ADJUSTABLE_REASONING = {
     mode: 'optional',
     supportedEfforts: ['minimal', 'high'],
+    restrictsSamplingParams: false,
+    supportedToolChoices: TOOL_CHOICES,
+} as const satisfies ModelCapabilities['reasoning'];
+
+/**
+ * Large 4 accepts `low`, `medium`, and `high`, rejects `none`, and thinks at
+ * `high` when `reasoning_effort` is omitted.
+ */
+const LARGE_4_REASONING = {
+    mode: 'always-on',
+    supportedEfforts: ['low', 'medium', 'high'],
     restrictsSamplingParams: false,
     supportedToolChoices: TOOL_CHOICES,
 } as const satisfies ModelCapabilities['reasoning'];
@@ -90,6 +102,10 @@ const TEXT_ONLY_CAPABILITIES = createCapabilities(TEXT_ONLY_MODALITIES);
 const ADJUSTABLE_VISION_CAPABILITIES = createCapabilities(
     MULTIMODAL_INPUT_MODALITIES,
     ADJUSTABLE_REASONING
+);
+const LARGE_4_CAPABILITIES = createCapabilities(
+    MULTIMODAL_INPUT_MODALITIES,
+    LARGE_4_REASONING
 );
 const GLM_CAPABILITIES = createCapabilities(
     TEXT_ONLY_MODALITIES,
@@ -171,6 +187,10 @@ export function getMistralModelCapabilities(
         return MISTRAL_5_CAPABILITIES;
     }
 
+    if (LARGE_4_MODEL_ID_PATTERN.test(modelId)) {
+        return LARGE_4_CAPABILITIES;
+    }
+
     if (supportsAdjustableReasoning(modelId)) {
         return ADJUSTABLE_VISION_CAPABILITIES;
     }
@@ -195,14 +215,11 @@ function isZaiGlmModel(modelId: string): boolean {
 }
 
 /**
- * Small 4, Medium 3.5, and Large 4 accept `reasoning_effort`. Later
- * date-stamped small and medium releases follow them. Older pins do not.
+ * Small 4 and Medium 3.5 accept `reasoning_effort`. Later date-stamped small
+ * and medium releases follow them. Older pins do not.
  */
 function supportsAdjustableReasoning(modelId: string): boolean {
-    if (
-        ADJUSTABLE_REASONING_MODEL_IDS.has(modelId) ||
-        LARGE_4_MODEL_ID_PATTERN.test(modelId)
-    ) {
+    if (ADJUSTABLE_REASONING_MODEL_IDS.has(modelId)) {
         return true;
     }
 

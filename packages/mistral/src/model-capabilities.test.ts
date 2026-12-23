@@ -51,7 +51,6 @@ describe('getMistralModelCapabilities', () => {
     );
 
     it.each([
-        'mistral-large-latest',
         'mistral-large-2512',
         'mistral-medium-2508',
         'mistral-small-2506',
@@ -72,13 +71,22 @@ describe('getMistralModelCapabilities', () => {
         'mistral-medium-3',
         'mistral-medium-3-5',
         'mistral-medium-2604',
-        'mistral-large-4',
-        'mistral-large-4-0',
     ])('should report adjustable reasoning for %s', (modelId) => {
         expect(getMistralModelCapabilities(modelId).reasoning).toEqual(
             ADJUSTABLE_REASONING
         );
     });
+
+    it.each(['mistral-large-4', 'mistral-large-4-0', 'mistral-large-latest'])(
+        'should report always-on low, medium, and high reasoning for %s',
+        (modelId) => {
+            expect(getMistralModelCapabilities(modelId).reasoning).toEqual({
+                ...ADJUSTABLE_REASONING,
+                mode: 'always-on',
+                supportedEfforts: ['low', 'medium', 'high'],
+            });
+        }
+    );
 
     it.each(['zai-glm-5-3', 'zai-glm-5', 'zai-glm-latest', 'zai-glm-5-2'])(
         'should report GLM reasoning efforts for %s',
