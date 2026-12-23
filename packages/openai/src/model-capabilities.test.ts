@@ -167,26 +167,18 @@ describe('getOpenAIModelCapabilities', () => {
         expect(capabilities.nativeMaxEffort).toBe(false);
     });
 
-    it('should return high-range capabilities for gpt-5.6-terra', () => {
-        const capabilities = getOpenAIModelCapabilities('gpt-5.6-terra');
-        expect(capabilities.reasoning.supportedEfforts).toEqual([
-            'low',
-            'medium',
-            'high',
-        ]);
-        expect(capabilities.reasoning.restrictsSamplingParams).toBe(true);
-    });
-
-    it('should return minimal-range capabilities for gpt-5.6-luna', () => {
-        const capabilities = getOpenAIModelCapabilities('gpt-5.6-luna');
-        expect(capabilities.reasoning.supportedEfforts).toEqual([
-            'minimal',
-            'low',
-            'medium',
-            'high',
-        ]);
-        expect(capabilities.reasoning.restrictsSamplingParams).toBe(true);
-    });
+    it.each(['gpt-5.6-terra', 'gpt-5.6-luna'])(
+        'should return high-range capabilities for %s',
+        (modelId) => {
+            const capabilities = getOpenAIModelCapabilities(modelId);
+            expect(capabilities.reasoning.supportedEfforts).toEqual([
+                'low',
+                'medium',
+                'high',
+            ]);
+            expect(capabilities.reasoning.restrictsSamplingParams).toBe(true);
+        }
+    );
 
     it.each([
         'gpt-5.5',

@@ -912,6 +912,7 @@ describe('createGenerateRequest', () => {
         'gpt-6.1-terra-healthcare',
         'gpt-6-luna',
         'gpt-6-luna-healthcare',
+        'gpt-5.6-luna',
     ])('should clamp minimal effort to low for %s', (modelId) => {
         const clamped = createGenerateRequest(modelId, {
             messages: [{ role: 'user', content: 'Hi' }],
