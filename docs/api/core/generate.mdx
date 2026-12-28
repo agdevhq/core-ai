@@ -76,6 +76,10 @@ export type GenerateParams = GenerateOptions & {
   </Expandable>
 </ParamField>
 
+<ParamField path="metadata" type="Record<string, unknown>">
+  Custom metadata for observability middleware, such as OpenTelemetry or Langfuse. It is not sent to the provider.
+</ParamField>
+
 <ParamField path="providerOptions" type="GenerateProviderOptions">
   Provider-specific options, namespaced by provider name (e.g. `{ openai: { user: '...' } }`).
 </ParamField>

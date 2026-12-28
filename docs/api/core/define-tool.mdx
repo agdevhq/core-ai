@@ -467,7 +467,7 @@ const queryTool = defineTool({
     description: 'Query the database for records',
     parameters: z.object({
         table: z.enum(['users', 'products', 'orders']),
-        filters: z.record(z.unknown()).optional(),
+        filters: z.record(z.string(), z.unknown()).optional(),
     }),
 });
 ```
@@ -481,7 +481,7 @@ const apiTool = defineTool({
     parameters: z.object({
         endpoint: z.string(),
         method: z.enum(['GET', 'POST', 'PUT', 'DELETE']),
-        body: z.record(z.unknown()).optional(),
+        body: z.record(z.string(), z.unknown()).optional(),
     }),
 });
 ```

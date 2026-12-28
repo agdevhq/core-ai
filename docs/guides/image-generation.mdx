@@ -98,9 +98,8 @@ const result = await generateImage({
 ```
 
 <Note>
-    Available sizes depend on the provider and model. Common sizes include: -
-    `256x256` - `512x512` - `1024x1024` - `1792x1024` (landscape) - `1024x1792`
-    (portrait)
+    Available sizes depend on the provider and model. OpenAI's GPT image models
+    accept `1024x1024`, `1536x1024` (landscape) and `1024x1536` (portrait).
 </Note>
 
 ## Image Response Format
@@ -128,7 +127,7 @@ const result = await generateImage({
     model,
     prompt: 'A minimalist logo for a tech startup',
     n: 4, // Generate 4 variations
-    size: '512x512',
+    size: '1024x1024',
 });
 
 console.log(`Generated ${result.images.length} images`);
@@ -274,7 +273,7 @@ Different models support different sizes:
     const result = await generateImage({
       model,
       prompt: 'A wide panoramic landscape',
-      size: '1792x1024', // Landscape format
+      size: '1536x1024', // Landscape format
     });
     ```
   </Tab>
@@ -283,7 +282,7 @@ Different models support different sizes:
     const result = await generateImage({
       model,
       prompt: 'A tall building from ground level',
-      size: '1024x1792', // Portrait format
+      size: '1024x1536', // Portrait format
     });
     ```
   </Tab>
@@ -422,7 +421,7 @@ const result = await generateImage({
                 `clean design, professional, vector style, ` +
                 `white background, high contrast`,
         n: 3,
-        size: '512x512',
+        size: '1024x1024',
       });
 
       return result.images;
@@ -469,7 +468,7 @@ const result = await generateImage({
                 `highly detailed, vibrant colors, ` +
                 `professional illustration, ` +
                 `trending on artstation`,
-        size: '1792x1024',
+        size: '1536x1024',
       });
 
       return result.images[0];
@@ -527,14 +526,14 @@ const result = await generateImage({
     const thumbnail = await generateImage({
       model,
       prompt: 'icon design',
-      size: '256x256',
+      size: '1024x1024',
     });
 
     // High quality print: use larger size
     const print = await generateImage({
       model,
       prompt: 'artwork',
-      size: '1024x1024',
+      size: '1536x1024',
     });
     ```
 

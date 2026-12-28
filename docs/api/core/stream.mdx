@@ -62,6 +62,10 @@ export type StreamParams = GenerateOptions & {
   Enables tool discovery: core-ai declares a discovery tool, and the model's calls to it stream as `tool-discovery-call` events. `description` is appended to the discovery tool's default description. See [Tool Discovery](/guides/tool-discovery).
 </ParamField>
 
+<ParamField path="metadata" type="Record<string, unknown>">
+  Custom metadata for observability middleware, such as OpenTelemetry or Langfuse. It is not sent to the provider.
+</ParamField>
+
 <ParamField path="providerOptions" type="GenerateProviderOptions">
     Provider-specific options, namespaced by provider name.
 </ParamField>
