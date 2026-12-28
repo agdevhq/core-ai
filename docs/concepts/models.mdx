@@ -242,6 +242,7 @@ type ImageGenerateOptions = {
     prompt: string; // Text description of desired image
     n?: number; // Number of images to generate
     size?: string; // Image size (e.g., "1024x1024")
+    metadata?: Record<string, unknown>; // Custom metadata for observability middleware
     providerOptions?: ImageProviderOptions; // Provider-specific options
 };
 ```
@@ -253,7 +254,7 @@ const result = await generateImage({
     model,
     prompt: 'Abstract art with geometric shapes',
     n: 4, // Generate 4 variations
-    size: '512x512',
+    size: '1024x1024',
 });
 
 console.log(result.images.length);

@@ -39,8 +39,12 @@ export type GenerateImageParams = ImageGenerateOptions & {
   
   Common sizes:
   - `'1024x1024'` (square)
-  - `'1792x1024'` (landscape)
-  - `'1024x1792'` (portrait)
+  - `'1536x1024'` (landscape)
+  - `'1024x1536'` (portrait)
+</ParamField>
+
+<ParamField path="metadata" type="Record<string, unknown>">
+  Custom metadata for observability middleware, such as OpenTelemetry or Langfuse. It is not sent to the provider.
 </ParamField>
 
 <ParamField path="providerOptions" type="ImageProviderOptions">
@@ -109,7 +113,7 @@ result.images.forEach((image, i) => {
 const result = await generateImage({
   model: openai.imageModel('gpt-image-1'),
   prompt: 'A futuristic city skyline',
-  size: '1792x1024' // Wide landscape format
+  size: '1536x1024' // Wide landscape format
 });
 
 console.log('Generated landscape image:', result.images[0].url);
@@ -209,12 +213,12 @@ const [portrait, landscape, square] = await Promise.all([
   generateImage({
     model: openai.imageModel('gpt-image-1'),
     prompt,
-    size: '1024x1792' // Portrait
+    size: '1024x1536' // Portrait
   }),
   generateImage({
     model: openai.imageModel('gpt-image-1'),
     prompt,
-    size: '1792x1024' // Landscape
+    size: '1536x1024' // Landscape
   }),
   generateImage({
     model: openai.imageModel('gpt-image-1'),

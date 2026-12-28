@@ -35,7 +35,7 @@ OpenAI is one of the most popular providers, offering chat, embedding, and image
 import { createOpenAI } from '@core-ai/openai';
 
 const openai = createOpenAI({
-    apiKey: process.env.OPENAI_API_KEY, // Optional: defaults to OPENAI_API_KEY env var
+    apiKey: process.env.OPENAI_API_KEY, // Can be omitted: OPENAI_API_KEY is read by default
     baseURL: 'https://api.openai.com/v1', // Optional: custom base URL
 });
 ```

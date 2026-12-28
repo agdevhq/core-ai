@@ -115,15 +115,24 @@ Spans follow [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io
 
 | Attribute | Description |
 | --- | --- |
-| `gen_ai.system` | Provider name |
+| `gen_ai.provider.name` | Provider name |
+| `gen_ai.operation.name` | `chat`, `embeddings` or `image_generation` |
+| `gen_ai.output.type` | `text`, `json` or `image` (not set for embeddings) |
 | `gen_ai.request.model` | Model ID |
 | `gen_ai.request.temperature` | Temperature setting |
 | `gen_ai.request.max_tokens` | Max tokens setting |
 | `gen_ai.request.top_p` | Top-p setting |
-| `gen_ai.response.finish_reason` | Why generation stopped |
+| `gen_ai.request.schema_name` | Schema name (`generateObject` and `streamObject`, when set) |
+| `gen_ai.response.finish_reasons` | Why generation stopped, as an array |
 | `gen_ai.usage.input_tokens` | Input token count |
 | `gen_ai.usage.output_tokens` | Output token count |
+| `gen_ai.usage.cache_read.input_tokens` | Input tokens read from the cache |
+| `gen_ai.usage.cache_creation.input_tokens` | Input tokens written to the cache |
+| `core_ai.function_id` | `functionId` from the `metadata` option |
+| `core_ai.metadata.*` | Other fields of the `metadata` option |
 
-When `recordContent` is enabled, input messages and output content are recorded as additional attributes.
+Spans are named after the operation and the model, for example `chat gpt-5-mini`.
+
+When `recordContent` is enabled, input messages, tool definitions and output content are recorded as additional attributes.
 
 Errors are recorded with `error.type` and the span status is set to `ERROR`.
