@@ -1,5 +1,10 @@
 import { startActiveObservation } from '@langfuse/tracing';
 import type { LangfuseEmbedding, LangfuseGeneration } from '@langfuse/tracing';
+import {
+    getEmulatedToolSet,
+    getToolJsonSchema,
+    resolveToolDiscovery,
+} from '@core-ai/core-ai';
 import type {
     ChatModel,
     ChatModelMiddleware,
@@ -19,6 +24,8 @@ import type {
     ObjectStream,
     StreamObjectOptions,
     SchemaInput,
+    ToolChoice,
+    ToolSet,
 } from '@core-ai/core-ai';
 
 type TraceObservation = LangfuseGeneration | LangfuseEmbedding;
@@ -95,13 +102,73 @@ function createObservationAttributes(config: {
     };
 }
 
+function serializeToolChoice(toolChoice: ToolChoice): string {
+    return typeof toolChoice === 'string'
+        ? toolChoice
+        : JSON.stringify(toolChoice);
+}
+
+/**
+ * The tools the model is offered: the caller's tools plus, with tool
+ * discovery, the discovery tool and the discovered tools. A history that
+ * fails discovery validation records only the caller's tools, because
+ * middleware after this one may still fix it.
+ */
+function getDeclaredTools(
+    model: ChatModel,
+    options: GenerateOptions
+): ToolSet | undefined {
+    try {
+        return getEmulatedToolSet(
+            options.tools,
+            resolveToolDiscovery(options, {
+                capabilities: model.capabilities,
+                providerId: model.provider,
+                modelId: model.modelId,
+            })
+        );
+    } catch {
+        return options.tools;
+    }
+}
+
+function createToolMetadata(
+    model: ChatModel,
+    options: GenerateOptions
+): Record<string, unknown> | undefined {
+    const tools = Object.values(getDeclaredTools(model, options) ?? {});
+    if (tools.length === 0) {
+        return undefined;
+    }
+
+    try {
+        return {
+            tools: tools.map((tool) => ({
+                type: 'function',
+                name: tool.name,
+                description: tool.description,
+                parameters: getToolJsonSchema(tool),
+            })),
+        };
+    } catch {
+        // Converting a schema can throw; telemetry never fails a call.
+        return undefined;
+    }
+}
+
 function createModelParameters(
     options: GenerateOptions | GenerateObjectOptions<SchemaInput>
 ): Record<string, unknown> | undefined {
+    const toolChoice =
+        'toolChoice' in options && options.toolChoice !== undefined
+            ? serializeToolChoice(options.toolChoice)
+            : undefined;
+
     return compactRecord({
         temperature: options.temperature,
         maxTokens: options.maxTokens,
         topP: options.topP,
+        toolChoice,
     });
 }
 
@@ -359,7 +426,12 @@ export function createLangfuseMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createModelParameters(generateOptions),
-                    metadata: mergeMetadata(metadata, generateOptions.metadata),
+                    metadata: mergeMetadata(
+                        mergeMetadata(metadata, generateOptions.metadata),
+                        recordContent
+                            ? createToolMetadata(model, generateOptions)
+                            : undefined
+                    ),
                     input: generateOptions.messages,
                     recordContent,
                 }),
@@ -383,7 +455,12 @@ export function createLangfuseMiddleware(
                 initialAttributes: createObservationAttributes({
                     modelId: model.modelId,
                     modelParameters: createModelParameters(generateOptions),
-                    metadata: mergeMetadata(metadata, generateOptions.metadata),
+                    metadata: mergeMetadata(
+                        mergeMetadata(metadata, generateOptions.metadata),
+                        recordContent
+                            ? createToolMetadata(model, generateOptions)
+                            : undefined
+                    ),
                     input: generateOptions.messages,
                     recordContent,
                 }),

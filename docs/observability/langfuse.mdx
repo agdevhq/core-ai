@@ -94,7 +94,7 @@ type LangfuseMiddlewareOptions = {
 
 ### recordContent
 
-When `true`, input messages and output content are recorded on the Langfuse observation. Defaults to `false` to avoid sending sensitive data.
+When `true`, input messages, available tool definitions and output content are recorded on the Langfuse observation. Defaults to `false` to avoid sending sensitive data.
 
 ```typescript
 const middleware = createLangfuseMiddleware({ recordContent: true });
@@ -103,6 +103,8 @@ const middleware = createLangfuseMiddleware({ recordContent: true });
 ## Metadata
 
 The `metadata` field on generation, embed, and image options is forwarded to the Langfuse observation. Use this to attach custom data to your traces.
+
+When `recordContent` is `true`, the tools offered to the model in `generate` and `stream` are added to the metadata as `tools`, with JSON Schema parameters. They replace a `tools` key in your own metadata.
 
 ```typescript
 const result = await generate({
@@ -122,11 +124,11 @@ Each Langfuse observation includes:
 | Attribute | Description |
 | --- | --- |
 | `model` | Model ID |
-| `modelParameters` | Temperature, max tokens, top-p (when set) |
+| `modelParameters` | Temperature, max tokens, top-p, tool choice (when set) |
 | `input` | Input messages (when `recordContent` is `true`) |
 | `output` | Response content (when `recordContent` is `true`) |
 | `usageDetails` | `input` (uncached), `output` (including reasoning), `input_cache_read`, `input_cache_creation` |
-| `metadata` | Custom metadata from the options, plus `reasoningTokens` when the provider reports it |
+| `metadata` | Custom metadata from the options, plus `reasoningTokens` when the provider reports it and `tools` when `recordContent` is `true` |
 | `level` | Set to `ERROR` on failures |
 | `statusMessage` | Error message on failures |
 
