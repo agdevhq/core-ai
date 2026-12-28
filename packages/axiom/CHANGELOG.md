@@ -1,5 +1,11 @@
 # @core-ai/axiom
 
+## 0.40.0
+
+### Patch Changes
+
+- @core-ai/opentelemetry@0.40.0
+
 ## 0.39.12
 
 ### Patch Changes

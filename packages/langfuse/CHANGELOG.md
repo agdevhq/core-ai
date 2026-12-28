@@ -1,5 +1,15 @@
 # @core-ai/langfuse
 
+## 0.40.0
+
+### Minor Changes
+
+- 01bbe92: Record `toolChoice` on Langfuse chat generations, and the available tool definitions when content recording is enabled.
+
+### Patch Changes
+
+- @core-ai/core-ai@0.40.0
+
 ## 0.39.12
 
 ### Patch Changes
