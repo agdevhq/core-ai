@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import {
+    defineTool,
     embed,
     generate,
     generateImage,
     generateObject,
     stream,
     streamObject,
+    toJsonSchema,
     wrapChatModel,
     wrapEmbeddingModel,
     wrapImageModel,
@@ -430,6 +432,168 @@ describe('@core-ai/langfuse', () => {
                 input_cache_creation: 0,
             },
         });
+    });
+
+    it('records available tools and toolChoice when recordContent is enabled', async () => {
+        const weatherTool = defineTool({
+            name: 'get_weather',
+            description: 'Get the weather in a location',
+            parameters: z.object({
+                location: z.string(),
+            }),
+        });
+        const model = createMockChatModel();
+        const wrappedModel = wrapChatModel({
+            model,
+            middleware: createLangfuseMiddleware({ recordContent: true }),
+        });
+
+        await generate({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Weather in Berlin?' }],
+            tools: {
+                get_weather: weatherTool,
+            },
+            toolChoice: 'auto',
+            metadata: {
+                feature: 'weather',
+            },
+        });
+
+        const observation = expectDefined(observations[0]);
+
+        expect(observation.update).toHaveBeenNthCalledWith(1, {
+            model: 'test-model',
+            modelParameters: {
+                toolChoice: 'auto',
+            },
+            metadata: {
+                feature: 'weather',
+                tools: [
+                    {
+                        type: 'function',
+                        name: 'get_weather',
+                        description: 'Get the weather in a location',
+                        parameters: toJsonSchema(weatherTool.parameters),
+                    },
+                ],
+            },
+            input: [{ role: 'user', content: 'Weather in Berlin?' }],
+        });
+    });
+
+    it('records forced toolChoice as JSON and omits tools when recordContent is disabled', async () => {
+        const weatherTool = defineTool({
+            name: 'get_weather',
+            description: 'Get the weather in a location',
+            parameters: z.object({
+                location: z.string(),
+            }),
+        });
+        const model = createMockChatModel();
+        const wrappedModel = wrapChatModel({
+            model,
+            middleware: createLangfuseMiddleware(),
+        });
+
+        await generate({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Weather in Berlin?' }],
+            tools: {
+                get_weather: weatherTool,
+            },
+            toolChoice: { type: 'tool', toolName: 'get_weather' },
+            metadata: {
+                feature: 'weather',
+            },
+        });
+
+        const observation = expectDefined(observations[0]);
+
+        expect(observation.update).toHaveBeenNthCalledWith(1, {
+            model: 'test-model',
+            modelParameters: {
+                toolChoice: JSON.stringify({
+                    type: 'tool',
+                    toolName: 'get_weather',
+                }),
+            },
+            metadata: {
+                feature: 'weather',
+            },
+        });
+    });
+
+    it('records discovered tools and keeps middleware metadata', async () => {
+        const discovered = {
+            name: 'get_forecast',
+            description: 'Get the forecast',
+            parameters: { type: 'object', properties: {} },
+        };
+        const wrappedModel = wrapChatModel({
+            model: createMockChatModel(),
+            middleware: createLangfuseMiddleware({
+                recordContent: true,
+                metadata: { hosting: 'eu' },
+            }),
+        });
+
+        await generate({
+            model: wrappedModel,
+            messages: [
+                { role: 'user', content: 'Forecast?' },
+                {
+                    role: 'assistant',
+                    parts: [
+                        {
+                            type: 'tool-discovery-call',
+                            discoveryCall: { id: 'd1', query: 'forecast' },
+                        },
+                    ],
+                },
+                {
+                    role: 'tool-discovery',
+                    discoveryCallId: 'd1',
+                    tools: [discovered],
+                },
+            ],
+            toolDiscovery: {},
+        });
+
+        const metadata = expectDefined(observations[0]).update.mock.calls[0]?.[0]
+            .metadata;
+        expect(metadata.hosting).toBe('eu');
+        expect(metadata.tools).toContainEqual({
+            type: 'function',
+            ...discovered,
+        });
+    });
+
+    it('does not fail the call when a tool schema cannot be converted', async () => {
+        const wrappedModel = wrapChatModel({
+            model: createMockChatModel(),
+            middleware: createLangfuseMiddleware({ recordContent: true }),
+        });
+
+        await generate({
+            model: wrappedModel,
+            messages: [{ role: 'user', content: 'Hi' }],
+            tools: {
+                broken: {
+                    name: 'broken',
+                    description: 'Has no JSON Schema',
+                    parameters: z.object({ at: z.date() }),
+                },
+            },
+        });
+
+        expect(expectDefined(observations[0]).update).toHaveBeenNthCalledWith(
+            1,
+            {
+                model: 'test-model',
+                input: [{ role: 'user', content: 'Hi' }],
+            }
+        );
     });
 
     it('records object output for generateObject', async () => {
