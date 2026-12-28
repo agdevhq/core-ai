@@ -404,11 +404,16 @@ The `GoogleReasoningMetadata` type contains:
 
 <Warning>
     Gemini 3 validates thought signatures on function calls. Replay assistant
-    parts unchanged in the next request: a function call from the current turn
-    that comes back without its signature fails with a 400. Sending
-    `result.parts` (or the parts aggregated from a stream) as the next assistant
-    message preserves them.
+    parts unchanged in the next request, so that Gemini gets its own signatures
+    back. Sending `result.parts` (or the parts aggregated from a stream) as the
+    next assistant message preserves them.
 </Warning>
+
+When no function call in an assistant message has a Google signature, for example
+because another provider's model made the calls, core-ai sends Google's
+documented placeholder `skip_thought_signature_validator` on the first one.
+Gemini can then continue the conversation. Google notes that this can lower the
+quality of the answer.
 
 ## Provider-specific options
 

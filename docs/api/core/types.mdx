@@ -145,7 +145,7 @@ type ToolCallPart = {
 };
 ```
 
-`providerMetadata` follows the same provider-namespaced convention as `ReasoningPart`. Keep it on the part when you replay history: Gemini 3 rejects a request when a function call from the current turn comes back without its thought signature.
+`providerMetadata` follows the same provider-namespaced convention as `ReasoningPart`. Keep it on the part when you replay history: Gemini 3 expects the function calls it made in the current turn to come back with their thought signature.
 
 ### ToolCall
 

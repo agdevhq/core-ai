@@ -185,6 +185,7 @@ describe('convertMessages', () => {
                             name: 'search',
                             args: { query: 'weather' },
                         },
+                        thoughtSignature: 'skip_thought_signature_validator',
                     },
                 ],
             },
@@ -228,7 +229,7 @@ describe('convertMessages', () => {
         ]);
     });
 
-    it('should not send a cross-provider tool call signature', () => {
+    it('should send a placeholder instead of a cross-provider tool call signature', () => {
         const messages: Message[] = [
             {
                 role: 'assistant',
@@ -257,6 +258,59 @@ describe('convertMessages', () => {
                             id: 'tc_1',
                             name: 'search',
                             args: { query: 'weather' },
+                        },
+                        thoughtSignature: 'skip_thought_signature_validator',
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it('should not add a placeholder to parallel tool calls Gemini signed once', () => {
+        const messages: Message[] = [
+            {
+                role: 'assistant',
+                parts: [
+                    {
+                        type: 'tool-call',
+                        toolCall: {
+                            id: 'tc_1',
+                            name: 'search',
+                            arguments: { query: 'weather' },
+                        },
+                        providerMetadata: {
+                            google: { thoughtSignature: 'sig_fc' },
+                        },
+                    },
+                    {
+                        type: 'tool-call',
+                        toolCall: {
+                            id: 'tc_2',
+                            name: 'temperature',
+                            arguments: { city: 'Berlin' },
+                        },
+                    },
+                ],
+            },
+        ];
+
+        expect(convertMessages(messages).contents).toEqual([
+            {
+                role: 'model',
+                parts: [
+                    {
+                        functionCall: {
+                            id: 'tc_1',
+                            name: 'search',
+                            args: { query: 'weather' },
+                        },
+                        thoughtSignature: 'sig_fc',
+                    },
+                    {
+                        functionCall: {
+                            id: 'tc_2',
+                            name: 'temperature',
+                            args: { city: 'Berlin' },
                         },
                     },
                 ],
@@ -310,6 +364,7 @@ describe('convertMessages', () => {
                             name: 'search',
                             args: { query: 'weather' },
                         },
+                        thoughtSignature: 'skip_thought_signature_validator',
                     },
                     {
                         functionCall: {
