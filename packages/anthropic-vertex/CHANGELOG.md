@@ -1,5 +1,12 @@
 # @core-ai/anthropic-vertex
 
+## 0.40.0
+
+### Patch Changes
+
+- @core-ai/core-ai@0.40.0
+- @core-ai/anthropic@0.40.0
+
 ## 0.39.12
 
 ### Patch Changes
