@@ -20,6 +20,7 @@ import type {
     SchemaInput,
     StreamEvent,
     ToolCall,
+    ToolCallPart,
     ToolChoice,
     ToolSet,
     UserContentPart,
@@ -56,6 +57,12 @@ import {
 export type GoogleReasoningMetadata = {
     thoughtSignature?: string;
 };
+
+/**
+ * Google's documented value for function calls Gemini did not generate itself.
+ * https://ai.google.dev/gemini-api/docs/generate-content/thought-signatures
+ */
+const PLACEHOLDER_THOUGHT_SIGNATURE = 'skip_thought_signature_validator';
 
 /**
  * Default provider id attributed to validation errors when no provider id is
@@ -103,6 +110,13 @@ export function convertMessages(messages: Message[]): ConvertedGoogleMessages {
 
         if (message.role === 'assistant') {
             const assistantParts: Part[] = [];
+            // Gemini signs only the first of parallel calls, so one signature
+            // is enough for the whole message.
+            let hasToolCallSignature = message.parts.some(
+                (part) =>
+                    part.type === 'tool-call' &&
+                    getThoughtSignature(part) !== undefined
+            );
             for (const part of message.parts) {
                 if (part.type === 'text') {
                     assistantParts.push({ text: part.text });
@@ -111,20 +125,21 @@ export function convertMessages(messages: Message[]): ConvertedGoogleMessages {
 
                 if (part.type === 'tool-call') {
                     toolCallNameById.set(part.toolCall.id, part.toolCall.name);
-                    const toolCallSignature =
-                        getProviderMetadata<GoogleReasoningMetadata>(
-                            part.providerMetadata,
-                            'google'
-                        )?.thoughtSignature;
+                    const thoughtSignature =
+                        getThoughtSignature(part) ??
+                        (hasToolCallSignature
+                            ? undefined
+                            : PLACEHOLDER_THOUGHT_SIGNATURE);
+                    hasToolCallSignature = true;
                     assistantParts.push({
                         functionCall: {
                             id: part.toolCall.id,
                             name: part.toolCall.name,
                             args: part.toolCall.arguments,
                         },
-                        ...(typeof toolCallSignature === 'string'
-                            ? { thoughtSignature: toolCallSignature }
-                            : {}),
+                        ...(thoughtSignature === undefined
+                            ? {}
+                            : { thoughtSignature }),
                     });
                     continue;
                 }
@@ -185,6 +200,14 @@ export function convertMessages(messages: Message[]): ConvertedGoogleMessages {
         systemInstruction:
             systemParts.length > 0 ? systemParts.join('\n') : undefined,
     };
+}
+
+function getThoughtSignature(part: ToolCallPart): string | undefined {
+    const signature = getProviderMetadata<GoogleReasoningMetadata>(
+        part.providerMetadata,
+        'google'
+    )?.thoughtSignature;
+    return typeof signature === 'string' ? signature : undefined;
 }
 
 function convertUserContentPart(part: UserContentPart): Part {

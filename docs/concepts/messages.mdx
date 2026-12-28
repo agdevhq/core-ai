@@ -390,7 +390,7 @@ type ToolCall = {
 };
 ```
 
-Pass tool call parts back into the next request unchanged. Some providers put data on them that has to return verbatim: Gemini 3 rejects a request when a function call from the current turn is replayed without its thought signature.
+Pass tool call parts back into the next request unchanged. Some providers put data on them that has to return verbatim: Gemini 3 expects the function calls it made in the current turn to come back with their thought signature.
 
 ### Tool Discovery Call Part
 
